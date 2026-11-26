@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./extension/assets/icons/icon-128.png" alt="Murmur icon" width="84" />
+  <img src="./docs/media/murmur-logo.svg" alt="Murmur icon" width="96" />
   <h1>Murmur</h1>
   <p><strong>100% Offline Local Neural Text-to-Speech Extension for Chrome (Kokoro-82M + Material 3 Expressive)</strong></p>
   <p>
