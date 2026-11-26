@@ -1,0 +1,711 @@
+/* Murmur Design System Tokens — Material 3 Expressive (100% Offline Local Assets) */
+
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("../assets/fonts/google-sans-flex.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../assets/fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("../assets/fonts/noto-sans-devanagari.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-murmur-root] {
+  /* Typography */
+  --murmur-font-latin: "Google Sans Flex", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --murmur-font-deva: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  --murmur-font-family: var(--murmur-font-latin), var(--murmur-font-deva);
+
+  /* Calibrated Type Scale (weight discipline: 400, 500, 600; body >= 12px) */
+  --md-sys-typescale-title-size: 17px;
+  --md-sys-typescale-title-line: 22px;
+  --md-sys-typescale-section-size: 12px;
+  --md-sys-typescale-section-line: 16px;
+  --md-sys-typescale-body-size: 13px;
+  --md-sys-typescale-body-line: 18px;
+  --md-sys-typescale-label-size: 12px;
+  --md-sys-typescale-label-line: 16px;
+  --md-sys-typescale-meta-size: 11px;
+  --md-sys-typescale-meta-line: 14px;
+
+  /* M3 Expressive Shape Scale (Concrete px caps prevent 9999px linear-clamp/overshoot spikes) */
+  --md-sys-shape-corner-small: 12px;
+  --md-sys-shape-corner-medium: 18px;
+  --md-sys-shape-corner-large: 24px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-pill: 24px;
+  --md-sys-shape-corner-full: 9999px;
+  --md-sys-shape-group-inner: 6px;
+  --md-sys-shape-group-active: 20px;
+
+  /* Spacing Scale (4px rhythm) */
+  --murmur-space-1: 4px;
+  --murmur-space-2: 8px;
+  --murmur-space-3: 12px;
+  --murmur-space-4: 16px;
+  --murmur-space-5: 20px;
+
+  /* Calibrated M3 Expressive Spring Motion
+     --md-sys-motion-morph stays strictly in [0, 1] so border-radius NEVER overshoots below 0px! */
+  --md-sys-motion-morph: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --md-sys-motion-spring-spatial: cubic-bezier(0.34, 1.34, 0.52, 1);
+  --md-sys-motion-spring-bounce: cubic-bezier(0.36, 1.44, 0.56, 1);
+  --md-sys-motion-spring-effects: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-duration-fast: 170ms;
+  --md-sys-motion-duration-medium: 260ms;
+  --md-sys-motion-duration-morph: 280ms;
+
+  /* Subtle tactile elevation strictly for webpage floating surfaces */
+  --murmur-elevation-floating:
+    0 2px 8px rgba(0, 0, 0, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+/* ==========================================================================
+   1. EXPRESSIVE LILAC (Signature M3 Hero — Soft Lilac / Plum / Orchid Pink)
+   ========================================================================== */
+:root,
+[data-palette="expressive-lilac"] {
+  --md-sys-color-surface: #f7f4fc;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f0ebf8;
+  --md-sys-color-surface-container: #e8e1f4;
+  --md-sys-color-surface-container-high: #e0d7ee;
+  --md-sys-color-surface-container-highest: #d7cde8;
+  --md-sys-color-on-surface: #1b1725;
+  --md-sys-color-on-surface-variant: #474157;
+  --md-sys-color-outline: #79728a;
+  --md-sys-color-outline-variant: #c8c0d9;
+
+  --md-sys-color-primary: #523b8a;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #e4d6ff;
+  --md-sys-color-on-primary-container: #1f0d4a;
+
+  --md-sys-color-secondary-container: #e2daf3;
+  --md-sys-color-on-secondary-container: #1e182e;
+  --md-sys-color-tertiary: #962f89;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffd4f5;
+  --md-sys-color-on-tertiary-container: #380034;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(110, 82, 180, 0.17);
+  --murmur-highlight-word-bg: rgba(110, 82, 180, 0.34);
+  --murmur-region-outline: #523b8a;
+  --murmur-region-fill: rgba(82, 59, 138, 0.14);
+
+  --murmur-swatch-1: #523b8a;
+  --murmur-swatch-2: #d4bffc;
+  --murmur-swatch-3: #f6a3ff;
+}
+
+[data-palette="expressive-lilac"][data-theme="dark"] {
+  --md-sys-color-surface: #14111c;
+  --md-sys-color-surface-container-lowest: #0e0c14;
+  --md-sys-color-surface-container-low: #1c1826;
+  --md-sys-color-surface-container: #221d2e;
+  --md-sys-color-surface-container-high: #2c263b;
+  --md-sys-color-surface-container-highest: #373049;
+  --md-sys-color-on-surface: #eae4f3;
+  --md-sys-color-on-surface-variant: #c8c1d7;
+  --md-sys-color-outline: #928ba2;
+  --md-sys-color-outline-variant: #463f58;
+
+  --md-sys-color-primary: #d5beff;
+  --md-sys-color-on-primary: #301763;
+  --md-sys-color-primary-container: #472e7c;
+  --md-sys-color-on-primary-container: #ecdeff;
+
+  --md-sys-color-secondary-container: #3d3552;
+  --md-sys-color-on-secondary-container: #e6def8;
+  --md-sys-color-tertiary: #f7aef2;
+  --md-sys-color-on-tertiary: #4e0748;
+  --md-sys-color-tertiary-container: #63245d;
+  --md-sys-color-on-tertiary-container: #ffd4f5;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(213, 190, 255, 0.2);
+  --murmur-highlight-word-bg: rgba(213, 190, 255, 0.39);
+  --murmur-region-outline: #d5beff;
+  --murmur-region-fill: rgba(213, 190, 255, 0.16);
+}
+
+/* ==========================================================================
+   2. VERDE LIME (Cardfolio Botanical Chartreuse + Periwinkle — Blog Hero)
+   ========================================================================== */
+[data-palette="acid-lime"] {
+  --md-sys-color-surface: #f7f9ef;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #eff3e5;
+  --md-sys-color-surface-container: #e7ecdb;
+  --md-sys-color-surface-container-high: #e0e6d2;
+  --md-sys-color-surface-container-highest: #d8dfc8;
+  --md-sys-color-on-surface: #171c10;
+  --md-sys-color-on-surface-variant: #434938;
+  --md-sys-color-outline: #747a66;
+  --md-sys-color-outline-variant: #c4cab3;
+
+  --md-sys-color-primary: #3f5d00;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d8f66e;
+  --md-sys-color-on-primary-container: #131e00;
+
+  --md-sys-color-secondary-container: #dce6c2;
+  --md-sys-color-on-secondary-container: #171f09;
+  --md-sys-color-tertiary: #4a4499;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #e0dcff;
+  --md-sys-color-on-tertiary-container: #161057;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(160, 218, 52, 0.25);
+  --murmur-highlight-word-bg: rgba(132, 198, 22, 0.56);
+  --murmur-region-outline: #3f5d00;
+  --murmur-region-fill: rgba(168, 224, 58, 0.16);
+
+  --murmur-swatch-1: #3f5d00;
+  --murmur-swatch-2: #d8f66e;
+  --murmur-swatch-3: #9b92fa;
+}
+
+[data-palette="acid-lime"][data-theme="dark"] {
+  --md-sys-color-surface: #12140d;
+  --md-sys-color-surface-container-lowest: #0d0f09;
+  --md-sys-color-surface-container-low: #1a1d14;
+  --md-sys-color-surface-container: #202419;
+  --md-sys-color-surface-container-high: #2a2e22;
+  --md-sys-color-surface-container-highest: #353a2c;
+  --md-sys-color-on-surface: #e5e8da;
+  --md-sys-color-on-surface-variant: #c3c9b4;
+  --md-sys-color-outline: #8d937e;
+  --md-sys-color-outline-variant: #434937;
+
+  --md-sys-color-primary: #ccf05c;
+  --md-sys-color-on-primary: #1a2600;
+  --md-sys-color-primary-container: #304700;
+  --md-sys-color-on-primary-container: #deff7a;
+
+  --md-sys-color-secondary-container: #394426;
+  --md-sys-color-on-secondary-container: #dde8c3;
+  --md-sys-color-tertiary: #beb7ff;
+  --md-sys-color-on-tertiary: #231b6e;
+  --md-sys-color-tertiary-container: #393282;
+  --md-sys-color-on-tertiary-container: #e3dfff;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(204, 240, 92, 0.22);
+  --murmur-highlight-word-bg: rgba(204, 240, 92, 0.45);
+  --murmur-region-outline: #ccf05c;
+  --murmur-region-fill: rgba(204, 240, 92, 0.16);
+}
+
+/* ==========================================================================
+   3. ODETTE COBALT (Bold Electric Cobalt + Peach Coral Accent)
+   ========================================================================== */
+[data-palette="cobalt"] {
+  --md-sys-color-surface: #f6f8fe;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #edf1fb;
+  --md-sys-color-surface-container: #e5ebf8;
+  --md-sys-color-surface-container-high: #dde4f3;
+  --md-sys-color-surface-container-highest: #d5ddee;
+  --md-sys-color-on-surface: #141926;
+  --md-sys-color-on-surface-variant: #404657;
+  --md-sys-color-outline: #70778a;
+  --md-sys-color-outline-variant: #c0c7d9;
+
+  --md-sys-color-primary: #1545c4;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d6e2ff;
+  --md-sys-color-on-primary-container: #001948;
+
+  --md-sys-color-secondary-container: #d8e1f6;
+  --md-sys-color-on-secondary-container: #111c32;
+  --md-sys-color-tertiary: #b0311d;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdad2;
+  --md-sys-color-on-tertiary-container: #3d0900;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(21, 69, 196, 0.16);
+  --murmur-highlight-word-bg: rgba(21, 69, 196, 0.34);
+  --murmur-region-outline: #1545c4;
+  --murmur-region-fill: rgba(21, 69, 196, 0.13);
+
+  --murmur-swatch-1: #1545c4;
+  --murmur-swatch-2: #d6e2ff;
+  --murmur-swatch-3: #ff6e54;
+}
+
+[data-palette="cobalt"][data-theme="dark"] {
+  --md-sys-color-surface: #0f131d;
+  --md-sys-color-surface-container-lowest: #0a0d16;
+  --md-sys-color-surface-container-low: #171c29;
+  --md-sys-color-surface-container: #1d2332;
+  --md-sys-color-surface-container-high: #262d3f;
+  --md-sys-color-surface-container-highest: #31394e;
+  --md-sys-color-on-surface: #e3e7f3;
+  --md-sys-color-on-surface-variant: #bfc6d8;
+  --md-sys-color-outline: #8991a6;
+  --md-sys-color-outline-variant: #40475c;
+
+  --md-sys-color-primary: #adc6ff;
+  --md-sys-color-on-primary: #002b75;
+  --md-sys-color-primary-container: #003ea3;
+  --md-sys-color-on-primary-container: #d6e2ff;
+
+  --md-sys-color-secondary-container: #323e5c;
+  --md-sys-color-on-secondary-container: #dae2f7;
+  --md-sys-color-tertiary: #ffb4a6;
+  --md-sys-color-on-tertiary: #631102;
+  --md-sys-color-tertiary-container: #7c2617;
+  --md-sys-color-on-tertiary-container: #ffdad2;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(173, 198, 255, 0.2);
+  --murmur-highlight-word-bg: rgba(173, 198, 255, 0.4);
+  --murmur-region-outline: #adc6ff;
+  --murmur-region-fill: rgba(173, 198, 255, 0.15);
+}
+
+/* ==========================================================================
+   4. SKY & PERIWINKLE (Chat & Night Article Player — Crisp Cyan + Indigo)
+   ========================================================================== */
+[data-palette="sky-cyan"] {
+  --md-sys-color-surface: #f2f8fd;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #e9f3fa;
+  --md-sys-color-surface-container: #e0eef7;
+  --md-sys-color-surface-container-high: #d7e7f3;
+  --md-sys-color-surface-container-highest: #cde0ee;
+  --md-sys-color-on-surface: #131c24;
+  --md-sys-color-on-surface-variant: #3e4954;
+  --md-sys-color-outline: #6c7a86;
+  --md-sys-color-outline-variant: #bccad6;
+
+  --md-sys-color-primary: #005b84;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #c2e7ff;
+  --md-sys-color-on-primary-container: #001e2f;
+
+  --md-sys-color-secondary-container: #d2e4f4;
+  --md-sys-color-on-secondary-container: #10202e;
+  --md-sys-color-tertiary: #4e46a6;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #dfe0ff;
+  --md-sys-color-on-tertiary-container: #140f5e;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(0, 128, 190, 0.17);
+  --murmur-highlight-word-bg: rgba(0, 128, 190, 0.35);
+  --murmur-region-outline: #005b84;
+  --murmur-region-fill: rgba(0, 91, 132, 0.13);
+
+  --murmur-swatch-1: #006fa3;
+  --murmur-swatch-2: #68d2ff;
+  --murmur-swatch-3: #9997ff;
+}
+
+[data-palette="sky-cyan"][data-theme="dark"] {
+  --md-sys-color-surface: #0b131e;
+  --md-sys-color-surface-container-lowest: #070d16;
+  --md-sys-color-surface-container-low: #121c2a;
+  --md-sys-color-surface-container: #172334;
+  --md-sys-color-surface-container-high: #202e42;
+  --md-sys-color-surface-container-highest: #293950;
+  --md-sys-color-on-surface: #dfeaf6;
+  --md-sys-color-on-surface-variant: #b7c8da;
+  --md-sys-color-outline: #8193a6;
+  --md-sys-color-outline-variant: #37495e;
+
+  --md-sys-color-primary: #8bd3ff;
+  --md-sys-color-on-primary: #00314b;
+  --md-sys-color-primary-container: #004769;
+  --md-sys-color-on-primary-container: #cbeaff;
+
+  --md-sys-color-secondary-container: #2b3f54;
+  --md-sys-color-on-secondary-container: #d3e5f6;
+  --md-sys-color-tertiary: #b7b5ff;
+  --md-sys-color-on-tertiary: #1e196e;
+  --md-sys-color-tertiary-container: #373288;
+  --md-sys-color-on-tertiary-container: #e3e2ff;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(139, 211, 255, 0.2);
+  --murmur-highlight-word-bg: rgba(139, 211, 255, 0.39);
+  --murmur-region-outline: #8bd3ff;
+  --murmur-region-fill: rgba(139, 211, 255, 0.15);
+}
+
+/* ==========================================================================
+   5. FOREST MINT (Emerald Ink & Vivid Mint — Blog Grid Highlight)
+   ========================================================================== */
+[data-palette="emerald-mint"] {
+  --md-sys-color-surface: #f4faf5;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #ebf4ec;
+  --md-sys-color-surface-container: #e2ede4;
+  --md-sys-color-surface-container-high: #d9e6dc;
+  --md-sys-color-surface-container-highest: #d0dfd3;
+  --md-sys-color-on-surface: #141d16;
+  --md-sys-color-on-surface-variant: #3f4a41;
+  --md-sys-color-outline: #6f7c72;
+  --md-sys-color-outline-variant: #beccc1;
+
+  --md-sys-color-primary: #0d5e35;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #9ef2ba;
+  --md-sys-color-on-primary-container: #00210f;
+
+  --md-sys-color-secondary-container: #d4e8d9;
+  --md-sys-color-on-secondary-container: #112116;
+  --md-sys-color-tertiary: #474799;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #e1e0ff;
+  --md-sys-color-on-tertiary-container: #131159;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(18, 138, 78, 0.18);
+  --murmur-highlight-word-bg: rgba(18, 138, 78, 0.36);
+  --murmur-region-outline: #0d5e35;
+  --murmur-region-fill: rgba(13, 94, 53, 0.13);
+
+  --murmur-swatch-1: #0d5e35;
+  --murmur-swatch-2: #80eca3;
+  --murmur-swatch-3: #8381ff;
+}
+
+[data-palette="emerald-mint"][data-theme="dark"] {
+  --md-sys-color-surface: #0e1611;
+  --md-sys-color-surface-container-lowest: #09100b;
+  --md-sys-color-surface-container-low: #151f18;
+  --md-sys-color-surface-container: #1b271e;
+  --md-sys-color-surface-container-high: #243228;
+  --md-sys-color-surface-container-highest: #2e3e33;
+  --md-sys-color-on-surface: #dfeae1;
+  --md-sys-color-on-surface-variant: #b8c9bc;
+  --md-sys-color-outline: #839487;
+  --md-sys-color-outline-variant: #3b4b3f;
+
+  --md-sys-color-primary: #79e59d;
+  --md-sys-color-on-primary: #003519;
+  --md-sys-color-primary-container: #004e27;
+  --md-sys-color-on-primary-container: #a5f6c0;
+
+  --md-sys-color-secondary-container: #2e4535;
+  --md-sys-color-on-secondary-container: #d4e8d9;
+  --md-sys-color-tertiary: #c0bfff;
+  --md-sys-color-on-tertiary: #201e6d;
+  --md-sys-color-tertiary-container: #363585;
+  --md-sys-color-on-tertiary-container: #e3e2ff;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(121, 229, 157, 0.2);
+  --murmur-highlight-word-bg: rgba(121, 229, 157, 0.39);
+  --murmur-region-outline: #79e59d;
+  --murmur-region-fill: rgba(121, 229, 157, 0.15);
+}
+
+/* ==========================================================================
+   6. BUBBLEGUM ROSE (Coral Rose / Blush Terracotta — Blog Editorial)
+   ========================================================================== */
+[data-palette="bubblegum"] {
+  --md-sys-color-surface: #fdf7f8;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f7eef1;
+  --md-sys-color-surface-container: #f0e4e8;
+  --md-sys-color-surface-container-high: #e8dbe0;
+  --md-sys-color-surface-container-highest: #dfd1d7;
+  --md-sys-color-on-surface: #21191d;
+  --md-sys-color-on-surface-variant: #514248;
+  --md-sys-color-outline: #827278;
+  --md-sys-color-outline-variant: #d4c1c8;
+
+  --md-sys-color-primary: #9c2752;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffd8e2;
+  --md-sys-color-on-primary-container: #3d001b;
+
+  --md-sys-color-secondary-container: #f3dbe3;
+  --md-sys-color-on-secondary-container: #2b151e;
+  --md-sys-color-tertiary: #a63d26;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffe0d6;
+  --md-sys-color-on-tertiary-container: #380b00;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(204, 65, 118, 0.18);
+  --murmur-highlight-word-bg: rgba(204, 65, 118, 0.36);
+  --murmur-region-outline: #9c2752;
+  --murmur-region-fill: rgba(156, 39, 82, 0.14);
+
+  --murmur-swatch-1: #9c2752;
+  --murmur-swatch-2: #ffb3c7;
+  --murmur-swatch-3: #ff7e66;
+}
+
+[data-palette="bubblegum"][data-theme="dark"] {
+  --md-sys-color-surface: #191115;
+  --md-sys-color-surface-container-lowest: #120c0f;
+  --md-sys-color-surface-container-low: #22181d;
+  --md-sys-color-surface-container: #291d23;
+  --md-sys-color-surface-container-high: #34262d;
+  --md-sys-color-surface-container-highest: #3f3038;
+  --md-sys-color-on-surface: #eee0e5;
+  --md-sys-color-on-surface-variant: #d2c1c8;
+  --md-sys-color-outline: #9b8a91;
+  --md-sys-color-outline-variant: #514248;
+
+  --md-sys-color-primary: #ffb0c9;
+  --md-sys-color-on-primary: #5e082c;
+  --md-sys-color-primary-container: #7e1942;
+  --md-sys-color-on-primary-container: #ffd8e2;
+
+  --md-sys-color-secondary-container: #513942;
+  --md-sys-color-on-secondary-container: #f3dbe3;
+  --md-sys-color-tertiary: #ffb4a1;
+  --md-sys-color-on-tertiary: #5e1705;
+  --md-sys-color-tertiary-container: #7a2915;
+  --md-sys-color-on-tertiary-container: #ffe0d6;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(255, 176, 201, 0.21);
+  --murmur-highlight-word-bg: rgba(255, 176, 201, 0.4);
+  --murmur-region-outline: #ffb0c9;
+  --murmur-region-fill: rgba(255, 176, 201, 0.15);
+}
+
+/* ==========================================================================
+   7. BRONZE SAFFRON (Warm Cocoa / Amber Saffron — Earth Blog Screens)
+   ========================================================================== */
+[data-palette="tangerine"] {
+  --md-sys-color-surface: #fdf7f2;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f7efe7;
+  --md-sys-color-surface-container: #f0e5dc;
+  --md-sys-color-surface-container-high: #e8dcd1;
+  --md-sys-color-surface-container-highest: #e0d3c6;
+  --md-sys-color-on-surface: #201914;
+  --md-sys-color-on-surface-variant: #51443a;
+  --md-sys-color-outline: #837367;
+  --md-sys-color-outline-variant: #d5c4b7;
+
+  --md-sys-color-primary: #8e3c00;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffdbc4;
+  --md-sys-color-on-primary-container: #2f1000;
+
+  --md-sys-color-secondary-container: #f5dfce;
+  --md-sys-color-on-secondary-container: #28190d;
+  --md-sys-color-tertiary: #6a5600;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #fbe89d;
+  --md-sys-color-on-tertiary-container: #211900;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(212, 108, 22, 0.19);
+  --murmur-highlight-word-bg: rgba(212, 108, 22, 0.38);
+  --murmur-region-outline: #8e3c00;
+  --murmur-region-fill: rgba(142, 60, 0, 0.14);
+
+  --murmur-swatch-1: #8e3c00;
+  --murmur-swatch-2: #ffbe88;
+  --murmur-swatch-3: #ffd454;
+}
+
+[data-palette="tangerine"][data-theme="dark"] {
+  --md-sys-color-surface: #18120d;
+  --md-sys-color-surface-container-lowest: #120d09;
+  --md-sys-color-surface-container-low: #211a14;
+  --md-sys-color-surface-container: #281f18;
+  --md-sys-color-surface-container-high: #332820;
+  --md-sys-color-surface-container-highest: #3e3229;
+  --md-sys-color-on-surface: #eee1d7;
+  --md-sys-color-on-surface-variant: #d3c2b6;
+  --md-sys-color-outline: #9c8c80;
+  --md-sys-color-outline-variant: #51443a;
+
+  --md-sys-color-primary: #ffb786;
+  --md-sys-color-on-primary: #511e00;
+  --md-sys-color-primary-container: #712b00;
+  --md-sys-color-on-primary-container: #ffdbc4;
+
+  --md-sys-color-secondary-container: #523e2e;
+  --md-sys-color-on-secondary-container: #f5dfce;
+  --md-sys-color-tertiary: #f1ce5c;
+  --md-sys-color-on-tertiary: #3b2d00;
+  --md-sys-color-tertiary-container: #544200;
+  --md-sys-color-on-tertiary-container: #fbe89d;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(255, 183, 134, 0.21);
+  --murmur-highlight-word-bg: rgba(255, 183, 134, 0.4);
+  --murmur-region-outline: #ffb786;
+  --murmur-region-fill: rgba(255, 183, 134, 0.15);
+}
+
+/* ==========================================================================
+   8. MONOCHROME (Editorial High-Contrast Ink & Paper)
+   ========================================================================== */
+[data-palette="monochrome"] {
+  --md-sys-color-surface: #f9f9fa;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f1f1f3;
+  --md-sys-color-surface-container: #e9e9ec;
+  --md-sys-color-surface-container-high: #e1e1e5;
+  --md-sys-color-surface-container-highest: #d8d8dd;
+  --md-sys-color-on-surface: #161618;
+  --md-sys-color-on-surface-variant: #46464b;
+  --md-sys-color-outline: #74747a;
+  --md-sys-color-outline-variant: #c6c6cc;
+
+  --md-sys-color-primary: #1a1a1d;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #dcdce0;
+  --md-sys-color-on-primary-container: #141416;
+
+  --md-sys-color-secondary-container: #e3e3e7;
+  --md-sys-color-on-secondary-container: #1a1a1d;
+  --md-sys-color-tertiary: #4e4e54;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #d2d2d8;
+  --md-sys-color-on-tertiary-container: #17171a;
+
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+
+  --murmur-highlight-sentence-bg: rgba(60, 60, 66, 0.14);
+  --murmur-highlight-word-bg: rgba(60, 60, 66, 0.3);
+  --murmur-region-outline: #1a1a1d;
+  --murmur-region-fill: rgba(26, 26, 29, 0.1);
+
+  --murmur-swatch-1: #1a1a1d;
+  --murmur-swatch-2: #d4d4da;
+  --murmur-swatch-3: #868690;
+}
+
+[data-palette="monochrome"][data-theme="dark"] {
+  --md-sys-color-surface: #121214;
+  --md-sys-color-surface-container-lowest: #0d0d0e;
+  --md-sys-color-surface-container-low: #1a1a1d;
+  --md-sys-color-surface-container: #202023;
+  --md-sys-color-surface-container-high: #2a2a2e;
+  --md-sys-color-surface-container-highest: #35353a;
+  --md-sys-color-on-surface: #e7e7ea;
+  --md-sys-color-on-surface-variant: #c4c4ca;
+  --md-sys-color-outline: #8e8e95;
+  --md-sys-color-outline-variant: #44444a;
+
+  --md-sys-color-primary: #e4e4e8;
+  --md-sys-color-on-primary: #141416;
+  --md-sys-color-primary-container: #38383d;
+  --md-sys-color-on-primary-container: #f3f3f6;
+
+  --md-sys-color-secondary-container: #343439;
+  --md-sys-color-on-secondary-container: #e7e7ea;
+  --md-sys-color-tertiary: #c9c9cf;
+  --md-sys-color-on-tertiary: #1b1b1e;
+  --md-sys-color-tertiary-container: #3e3e44;
+  --md-sys-color-on-tertiary-container: #f0f0f4;
+
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-on-error: #601410;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-on-error-container: #f9dedc;
+
+  --murmur-highlight-sentence-bg: rgba(228, 228, 232, 0.18);
+  --murmur-highlight-word-bg: rgba(228, 228, 232, 0.36);
+  --murmur-region-outline: #e4e4e8;
+  --murmur-region-fill: rgba(228, 228, 232, 0.12);
+}
+
+/* Font comparison switch helper (Prototype evaluation only) */
+[data-font="jakarta"] {
+  --murmur-font-latin: "Plus Jakarta Sans", "Google Sans Flex", system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-murmur-root],
+  [data-murmur-root] * {
+    --md-sys-motion-duration-fast: 1ms;
+    --md-sys-motion-duration-medium: 1ms;
+    --md-sys-motion-duration-morph: 1ms;
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

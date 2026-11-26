@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "Murmur: Local Kokoro TTS",
+  "version": "0.3.0",
+  "description": "Personal local Kokoro-82M text-to-speech Chrome extension.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw7gwEMcE09kehEnhC7LM3/yI43g0wC/XYEG4K3NKSoaX8kOAhRs5YkqOrK+AwSoF9caRnOQy7zG23a37NbC6hjZyomlHHt8zaM44VsEj0Su3T/L9kN5B9RIWvUlTABD8JWdgAnyzyFgWkpGRxJOTjqcZXV9HBIlYAnksZmrnZZh77JLQ2uHRoInRU0Qq8px9mFd5Oyork/Hep6xak6momsCYlKsVGY/PTK7SkSRhlAcG2lFS11opCqDrx6SxuO0AlkmRO6bvgYfPmpEo0USp6zBrXcuzbVOKWH+h24SSO2d3Wg04cMn/DA+kBlDdKHamFIs5xGv6XXcruYpukkw4SwIDAQAB",
+  "permissions": [
+    "storage",
+    "offscreen",
+    "nativeMessaging",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Murmur: Local Kokoro TTS",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "design/ui-core.js",
+        "content/extractor.js",
+        "content/selection.js",
+        "content/highlighter.js",
+        "content/region-picker.js",
+        "content/player-ui.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/fonts/*.woff2",
+        "design/tokens.css",
+        "design/components.css"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "commands": {
+    "start-region-select": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Pick a webpage region to read aloud"
+    }
+  }
+}

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en" data-murmur-root data-palette="expressive-lilac" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Murmur</title>
+  <link rel="icon" type="image/png" href="./assets/icons/icon-32.png" />
+  <link rel="stylesheet" href="./design/tokens.css" />
+  <link rel="stylesheet" href="./design/components.css" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 360px;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+
+    .m-popup-shell {
+      width: 360px;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .m-popup-shell .m-voice-list {
+      max-height: 236px;
+    }
+
+    .m-settings-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px 0;
+      font-size: 11px;
+      color: var(--md-sys-color-on-surface-variant);
+      opacity: 0.85;
+    }
+
+    .m-popup-notice {
+      padding: 8px 11px;
+      border-radius: var(--md-sys-shape-corner-small);
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body data-murmur-root data-palette="expressive-lilac" data-theme="light">
+  <main class="murmur-surface m-popup m-popup-shell" id="murmur-popup" role="region" aria-label="Murmur extension popup">
+    <header class="m-popup-header">
+      <div class="m-brand">
+        <div class="m-brand-mark" id="brand-mark" data-playing="false">
+          <span class="m-morph-backdrop" id="brand-cookie" data-shape="flower8"></span>
+          <span class="m-glyph-front" id="brand-icon"></span>
+        </div>
+        <div class="m-brand-titles">
+          <span class="m-brand-name" id="popup-header-title">Murmur</span>
+          <span class="m-brand-sub" id="popup-active-summary">Heart · 1.0x</span>
+        </div>
+      </div>
+      <button class="m-btn m-icon-pill" id="popup-settings-btn" type="button" aria-pressed="false" aria-label="Open settings" title="Settings"></button>
+    </header>
+
+    <!-- Conditional Engine / Host Banner (Hidden when healthy & ready) -->
+    <div class="m-banner loading" id="popup-banner" hidden role="status">
+      <div class="m-banner-main">
+        <span id="banner-icon"></span>
+        <span id="banner-text">Starting local Kokoro speech engine...</span>
+      </div>
+      <button class="m-btn m-banner-cta" id="banner-cta" type="button" hidden>Retry</button>
+    </div>
+
+    <div class="m-popup-notice" id="popup-notice" hidden role="alert"></div>
+
+    <!-- MAIN READER VIEW -->
+    <div class="m-popup-view" id="popup-main-view">
+      <div class="m-mini-now" id="popup-mini-bar" hidden>
+        <div class="m-mini-top">
+          <div class="m-mini-meta">
+            <span class="m-mini-source" id="mini-source-text">Murmur · Kokoro</span>
+            <span class="m-mini-progress" id="mini-progress-text">1/1 · Ready</span>
+          </div>
+          <div class="m-mini-controls" role="group" aria-label="Active tab playback controls">
+            <button class="m-btn" id="mini-prev" type="button" aria-label="Previous sentence"></button>
+            <button class="m-btn m-play-morph" id="mini-play" type="button" data-playing="false" aria-label="Play or pause reading">
+              <span class="m-morph-backdrop" id="mini-play-cookie" data-shape="cookie9"></span>
+              <span class="m-glyph-front" id="mini-play-icon"></span>
+            </button>
+            <button class="m-btn" id="mini-next" type="button" aria-label="Next sentence"></button>
+            <button class="m-btn m-stop-btn" id="mini-stop" type="button" aria-label="Stop reading"></button>
+          </div>
+        </div>
+        <div class="m-wavy-slider" id="mini-wavy-slider" role="slider" tabindex="0" aria-label="Reading progress" aria-valuemin="1" aria-valuemax="1" aria-valuemax-dynamic="1" aria-valuenow="1"></div>
+      </div>
+
+      <!-- Compact Quick Actions Shelf -->
+      <div class="m-quick-actions">
+        <button class="m-btn m-region-quick-btn" id="btn-region" type="button" title="Pick page section (Alt+Shift+R)"></button>
+        <button class="m-btn m-speed-menu-btn" id="popup-speed-btn" type="button" aria-expanded="false" aria-label="Speed menu"></button>
+        <div class="m-speed-grid-popover m-popup-speed-anchor" id="popup-speed-grid" hidden role="menu" aria-label="Playback speed grid"></div>
+      </div>
+
+      <!-- Voices List -->
+      <div class="m-section">
+        <div class="m-section-head">
+          <span class="m-section-title">Voices</span>
+          <div class="m-connected-group" role="group" aria-label="Language filter" style="width:170px">
+            <button class="m-btn m-connected-btn" id="lang-en" type="button" aria-pressed="true">English (8)</button>
+            <button class="m-btn m-connected-btn" id="lang-hi" type="button" aria-pressed="false">Hindi (1)</button>
+          </div>
+        </div>
+        <div class="m-voice-list" id="popup-voice-list" role="radiogroup" aria-label="Available local voices"></div>
+      </div>
+    </div>
+
+    <!-- TUCKED SETTINGS VIEW -->
+    <div class="m-popup-view" id="popup-settings-view" hidden>
+      <div class="m-settings-card">
+        <span class="m-settings-group-title">Reading</span>
+        <label class="m-setting-switch-row" for="chk-highlight">
+          <span class="m-setting-switch-text">
+            <span class="m-setting-switch-label">Highlight words</span>
+            <span class="m-setting-switch-hint">Track active sentence &amp; word on page</span>
+          </span>
+          <span class="m-switch-wrap">
+            <input class="m-switch" id="chk-highlight" type="checkbox" checked />
+            <span class="m-switch-check" id="sw-highlight-check"></span>
+          </span>
+        </label>
+        <label class="m-setting-switch-row" for="chk-autoscroll">
+          <span class="m-setting-switch-text">
+            <span class="m-setting-switch-label">Auto-scroll page</span>
+            <span class="m-setting-switch-hint">Pauses automatically when you scroll</span>
+          </span>
+          <span class="m-switch-wrap">
+            <input class="m-switch" id="chk-autoscroll" type="checkbox" checked />
+            <span class="m-switch-check" id="sw-autoscroll-check"></span>
+          </span>
+        </label>
+        <label class="m-setting-switch-row" for="chk-autodim">
+          <span class="m-setting-switch-text">
+            <span class="m-setting-switch-label">Auto-dim player</span>
+            <span class="m-setting-switch-hint">Fade floating player after 3s idle</span>
+          </span>
+          <span class="m-switch-wrap">
+            <input class="m-switch" id="chk-autodim" type="checkbox" checked />
+            <span class="m-switch-check" id="sw-autodim-check"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="m-settings-card">
+        <span class="m-settings-group-title">Appearance</span>
+        <div class="m-control-row">
+          <span class="m-control-label">Theme</span>
+          <div class="m-connected-group" id="settings-theme-group" role="group" aria-label="Theme mode" style="width:202px">
+            <button class="m-btn m-connected-btn" type="button" data-theme-choice="system" aria-pressed="true">System</button>
+            <button class="m-btn m-connected-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+            <button class="m-btn m-connected-btn" type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+
+        <div class="m-control-row" style="margin-top:2px">
+          <span class="m-control-label">Palette</span>
+          <span class="m-control-value" id="palette-active-label">Expressive Lilac</span>
+        </div>
+        <div class="m-swatch-grid" id="popup-swatches" role="radiogroup" aria-label="Color palette"></div>
+      </div>
+
+      <div class="m-settings-foot">
+        <span id="settings-engine-foot">Local Kokoro CPU · Offline</span>
+        <span>Region: Alt+Shift+R</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="./design/ui-core.js"></script>
+  <script src="./popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+[project]
+name = "murmur-engine"
+version = "0.1.0"
+description = "Local Kokoro-82M TTS engine and Native Messaging host for Murmur"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "espeakng-loader>=0.2.4",
+    "kokoro==0.9.4",
+    "misaki[en]==0.9.4",
+    "numpy>=2.0.0",
+    "phonemizer-fork>=3.3.2",
+    "psutil>=6.0.0",
+    "scipy>=1.14.0",
+    "torch>=2.5.0",
+    "en-core-web-sm",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
