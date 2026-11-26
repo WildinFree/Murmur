@@ -133,6 +133,7 @@
     softShield5: samplePolarShape((t) => 41.2 + 3.4 * Math.cos(5 * (t + Math.PI / 10))),
     cookie6: samplePolarShape((t) => 41.0 + 3.5 * Math.cos(6 * t)),
     cookie7: samplePolarShape((t) => 41.4 + 2.9 * Math.cos(7 * t)),
+    gear8: samplePolarShape((t) => 40.2 + 4.3 * Math.cos(8 * t)),
     cookie9: samplePolarShape((t) => 41.8 + 2.5 * Math.cos(9 * t)),
     peanutTwin: samplePolarShape((t) => 39.0 - 4.8 * Math.cos(2 * t) - 2.4 * Math.cos(4 * t)),
     heart: samplePolygonRadii(

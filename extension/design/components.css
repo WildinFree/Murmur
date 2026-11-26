@@ -176,19 +176,49 @@
 }
 
 .m-brand-mark .m-morph-backdrop {
-  color: var(--md-sys-color-primary-container);
-}
-
-.m-brand-mark .m-glyph-front {
-  color: var(--md-sys-color-on-primary-container);
-}
-
-.m-brand-mark[data-playing="true"] .m-morph-backdrop {
   color: var(--md-sys-color-primary);
 }
 
-.m-brand-mark[data-playing="true"] .m-glyph-front {
+.m-brand-mark .m-glyph-front {
   color: var(--md-sys-color-on-primary);
+}
+
+.m-brand-eyes,
+.m-brand-speaker {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition:
+    opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    transform 260ms var(--md-sys-motion-spring-spatial);
+}
+
+.m-brand-eyes svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.m-brand-mark[data-playing="false"] .m-brand-eyes {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.m-brand-mark[data-playing="false"] .m-brand-speaker {
+  opacity: 0;
+  transform: scale(0.58);
+}
+
+.m-brand-mark[data-playing="true"] .m-brand-eyes {
+  opacity: 0;
+  transform: scale(0.58);
+}
+
+.m-brand-mark[data-playing="true"] .m-brand-speaker {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .m-brand-titles {

@@ -55,6 +55,29 @@
     waveRatio: 0,
     rafId: null,
     lastFrameTs: 0,
+    mascot: {
+      idleShape: "cookie6",
+      beatStartAt: performance.now(),
+      beatBaseDeg: 30,
+      curAngleDeg: 30,
+      effectiveTheme: "dark",
+      squintLevel: 0,
+      brightFlashUntil: 0,
+      eyeX: 0,
+      eyeY: 0,
+      idleTargetX: 0,
+      idleTargetY: 0,
+      nextGazeAt: 0,
+      blinkStartAt: 0,
+      nextBlinkAt: performance.now() + 1800,
+      doubleBlinkQueued: false,
+      pointerX: 0,
+      pointerY: 0,
+      pointerInside: false,
+      lastPointerAt: 0,
+      followWindowUntil: 0,
+      followCooldownUntil: 0,
+    },
   };
 
   function formatSpeed(sp) {
@@ -132,10 +155,34 @@
     return groups;
   }
 
+  function buildMascotEyePath(cx, cy, rx, ry, squint01 = 0) {
+    const f = (v) => v.toFixed(2);
+    // When squinting in bright light, upper lid presses down slightly flatter for an authentic sun-squint silhouette.
+    const topFlat = 1 - Math.min(0.45, squint01 * 0.38);
+    const topRx = rx * (1 + squint01 * 0.14);
+    const topY = cy - ry;
+    const botY = cy + ry * (1 - squint01 * 0.08);
+    const midY = cy + squint01 * 1.1;
+    return [
+      `M${f(cx)},${f(topY)}`,
+      `C${f(cx + topRx * 0.92)},${f(topY + squint01 * 1.4)} ${f(cx + rx)},${f(midY - ry * 0.48 * topFlat)} ${f(cx + rx)},${f(midY)}`,
+      `C${f(cx + rx)},${f(midY + ry * 0.48)} ${f(cx + rx * 0.92)},${f(botY)} ${f(cx)},${f(botY)}`,
+      `C${f(cx - rx * 0.92)},${f(botY)} ${f(cx - rx)},${f(midY + ry * 0.48)} ${f(cx - rx)},${f(midY)}`,
+      `C${f(cx - rx)},${f(midY - ry * 0.48 * topFlat)} ${f(cx - topRx * 0.92)},${f(topY + squint01 * 1.4)} ${f(cx)},${f(topY)} Z`,
+    ].join(" ");
+  }
+
   function renderStaticChrome() {
-    document.getElementById("brand-cookie").innerHTML = morphShapeSvg(ui.playShape);
-    document.getElementById("brand-cookie").dataset.shape = ui.playShape;
+    document.getElementById("brand-cookie").innerHTML = morphShapeSvg("cookie6");
+    document.getElementById("brand-cookie").dataset.shape = "cookie6";
     document.getElementById("brand-icon").innerHTML = iconSvg("preview", 17);
+    document.getElementById("brand-eyes").innerHTML = `
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g id="brand-eye-gaze">
+          <path id="brand-eye-left" d="${buildMascotEyePath(38.8, 50, 5.8, 11.4, 0)}" fill="currentColor" />
+          <path id="brand-eye-right" d="${buildMascotEyePath(61.2, 50, 5.8, 11.4, 0)}" fill="currentColor" />
+        </g>
+      </svg>`;
 
     document.getElementById("mini-prev").innerHTML = iconSvg("prev", 15);
     document.getElementById("mini-play-cookie").innerHTML = morphShapeSvg(ui.playShape);
@@ -406,6 +453,14 @@
     const pal = ui.prefs.palette || "expressive-lilac";
     const themeMode = ui.prefs.themeMode || "system";
     const effective = resolveEffectiveTheme(themeMode);
+    const prevEffective = ui.mascot.effectiveTheme;
+    ui.mascot.effectiveTheme = effective;
+    if (effective === "light" && prevEffective !== "light") {
+      // Switching into light mode triggers an expressive brief bright-sun squint before relaxing into daylight squint
+      ui.mascot.brightFlashUntil = performance.now() + 720;
+    } else if (effective === "dark") {
+      ui.mascot.brightFlashUntil = 0;
+    }
 
     for (const el of [document.documentElement, document.body]) {
       if (!el) continue;
@@ -532,11 +587,21 @@
     }
     ui.wasActivePlay = anyActivePlay;
 
-    const brandShape = anyActivePlay ? ui.playShape : "circle";
-    document.getElementById("brand-mark").setAttribute("data-playing", String(anyActivePlay));
+    const brandMark = document.getElementById("brand-mark");
     const brandCookie = document.getElementById("brand-cookie");
-    brandCookie.classList.toggle("m-is-spinning", anyActivePlay);
-    shapeAnim.morphTo(brandCookie, brandShape, 260);
+    const isSettings = ui.view === "settings";
+    brandMark.setAttribute("data-playing", String(anyActivePlay));
+    brandMark.setAttribute("data-view", ui.view);
+    brandCookie.classList.remove("m-is-spinning");
+
+    if (anyActivePlay) {
+      shapeAnim.morphTo(brandCookie, ui.playShape, 280);
+    } else if (isSettings) {
+      shapeAnim.morphTo(brandCookie, "gear8", 300);
+    } else {
+      const targetShape = ui.mascot.idleShape || "cookie6";
+      shapeAnim.morphTo(brandCookie, targetShape, 320);
+    }
 
     if (!hasReading) {
       ensureAnimLoop();
@@ -581,6 +646,123 @@
     ensureAnimLoop();
   }
 
+  function easeInOutQuint(t) {
+    return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+  }
+
+  function stepBrandMascot(now, dt) {
+    const m = ui.mascot;
+    const brandCookie = document.getElementById("brand-cookie");
+    const brandSvg = brandCookie?.querySelector("svg");
+    const gazeEl = document.getElementById("brand-eye-gaze");
+    const leftEyeEl = document.getElementById("brand-eye-left");
+    const rightEyeEl = document.getElementById("brand-eye-right");
+    const st = ui.session;
+    const anyActivePlay = Boolean(st && (st.status === "playing" || st.status === "buffering"));
+    const isSettings = ui.view === "settings";
+    const reduced = reducedMotion.matches;
+
+    // 1. Backdrop rotation + random shape cycling while idle (_/\_ middle-ease curve)
+    if (brandSvg) {
+      if (reduced) {
+        brandSvg.style.transform = isSettings ? "rotate(0deg)" : "rotate(30deg)";
+      } else if (anyActivePlay) {
+        m.curAngleDeg = (m.curAngleDeg + dt * 42) % 3600;
+        brandSvg.style.transform = `rotate(${m.curAngleDeg.toFixed(2)}deg)`;
+      } else if (isSettings) {
+        m.curAngleDeg = (m.curAngleDeg + dt * 16) % 3600;
+        brandSvg.style.transform = `rotate(${m.curAngleDeg.toFixed(2)}deg)`;
+      } else {
+        const beatMs = 2400;
+        const elapsed = now - m.beatStartAt;
+        if (elapsed >= beatMs) {
+          const steps = Math.floor(elapsed / beatMs);
+          m.beatStartAt += steps * beatMs;
+          m.beatBaseDeg = (m.beatBaseDeg + steps * 90) % 3600;
+          m.idleShape = pickRandomShape(EXPRESSIVE_PLAY_SHAPES, m.idleShape);
+          shapeAnim.morphTo(brandCookie, m.idleShape, 640);
+        }
+        const phase = Math.max(0, Math.min(1, (now - m.beatStartAt) / beatMs));
+        m.curAngleDeg = m.beatBaseDeg + 90 * easeInOutQuint(phase);
+        brandSvg.style.transform = `rotate(${m.curAngleDeg.toFixed(2)}deg)`;
+      }
+    }
+
+    if (anyActivePlay || !gazeEl || !leftEyeEl || !rightEyeEl) return false;
+
+    // 2. Eye gaze target: occasionally follow cursor (~3s attention window), otherwise look around calmly
+    let targetX = 0;
+    let targetY = 0;
+    const pointerRecent = m.pointerInside && now - m.lastPointerAt < 1800 && now < m.followWindowUntil;
+    if (pointerRecent) {
+      const mark = document.getElementById("brand-mark");
+      const r = mark?.getBoundingClientRect();
+      if (r && r.width > 0) {
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dx = m.pointerX - cx;
+        const dy = m.pointerY - cy;
+        const dist = Math.hypot(dx, dy);
+        const norm = dist > 1 ? Math.min(1, dist / 140) / dist : 0;
+        targetX = dx * norm * 4.4;
+        targetY = dy * norm * 3.6;
+      }
+    } else if (!reduced) {
+      if (now >= m.nextGazeAt) {
+        m.nextGazeAt = now + 1700 + Math.random() * 1900;
+        const roll = Math.random();
+        if (roll < 0.34) {
+          m.idleTargetX = 0;
+          m.idleTargetY = 0;
+        } else {
+          m.idleTargetX = (Math.random() * 2 - 1) * 3.8;
+          m.idleTargetY = (Math.random() * 2 - 1) * 2.2;
+        }
+      }
+      targetX = m.idleTargetX;
+      targetY = m.idleTargetY;
+    }
+
+    const followLerp = reduced ? 1 : 1 - Math.exp(-dt * 9.5);
+    m.eyeX += (targetX - m.eyeX) * followLerp;
+    m.eyeY += (targetY - m.eyeY) * followLerp;
+    gazeEl.setAttribute("transform", `translate(${m.eyeX.toFixed(2)} ${m.eyeY.toFixed(2)})`);
+
+    // 3. Light mode bright sun-squint + brief bright-flash squint reaction on toggle
+    const isFlashBright = !reduced && now < m.brightFlashUntil;
+    const desiredSquint = isFlashBright ? 0.92 : m.effectiveTheme === "light" ? 0.44 : 0.0;
+    const squintLerp = reduced ? 1 : 1 - Math.exp(-dt * 7.5);
+    m.squintLevel += (desiredSquint - m.squintLevel) * squintLerp;
+
+    // 4. Natural blinks
+    let blinkFactor = 0;
+    if (!reduced) {
+      if (!m.blinkStartAt && now >= m.nextBlinkAt) {
+        m.blinkStartAt = now;
+        m.doubleBlinkQueued = !m.doubleBlinkQueued && Math.random() < 0.28;
+      }
+      if (m.blinkStartAt) {
+        const blinkDur = 210;
+        const bEl = now - m.blinkStartAt;
+        if (bEl >= blinkDur) {
+          m.blinkStartAt = 0;
+          m.nextBlinkAt = m.doubleBlinkQueued ? now + 140 : now + 2300 + Math.random() * 2500;
+        } else {
+          blinkFactor = Math.sin((bEl / blinkDur) * Math.PI);
+        }
+      }
+    }
+
+    const baseRy = 11.4 - m.squintLevel * 5.2;
+    const ry = Math.max(1.0, baseRy * (1 - blinkFactor * 0.92));
+    const rx = 5.6 + m.squintLevel * 0.9 + blinkFactor * 0.6;
+    const lidSquint = Math.max(m.squintLevel, blinkFactor * 0.4);
+    leftEyeEl.setAttribute("d", buildMascotEyePath(38.8, 50, rx, ry, lidSquint));
+    rightEyeEl.setAttribute("d", buildMascotEyePath(61.2, 50, rx, ry, lidSquint));
+
+    return !reduced;
+  }
+
   function tickAnimations(now) {
     ui.rafId = null;
     if (document.hidden) return;
@@ -588,6 +770,7 @@
     ui.lastFrameTs = now;
 
     const morphActive = shapeAnim.step(now);
+    const mascotActive = stepBrandMascot(now, dt);
     const st = ui.session;
     const miniPlaying = Boolean(
       !document.getElementById("popup-mini-bar").hidden &&
@@ -607,7 +790,7 @@
       renderWavyProgress();
     }
 
-    if (morphActive || miniPlaying || ampSettling) {
+    if (morphActive || mascotActive || miniPlaying || ampSettling) {
       ui.rafId = requestAnimationFrame(tickAnimations);
     } else {
       ui.lastFrameTs = 0;
@@ -687,6 +870,24 @@
       syncSpeedUi();
       syncLanguageSplitUi();
       syncHeaderSummary();
+      syncMiniPlayerAndBrand();
+    });
+
+    // Subtle occasional cursor tracking: follows pointer for ~2.6s when moved, then looks around naturally
+    document.addEventListener("pointermove", (ev) => {
+      const m = ui.mascot;
+      const now = performance.now();
+      m.pointerX = ev.clientX;
+      m.pointerY = ev.clientY;
+      m.pointerInside = true;
+      m.lastPointerAt = now;
+      if (now >= m.followWindowUntil && now >= m.followCooldownUntil) {
+        m.followWindowUntil = now + 2600;
+        m.followCooldownUntil = now + 4800;
+      }
+    });
+    document.addEventListener("pointerleave", () => {
+      ui.mascot.pointerInside = false;
     });
 
     const toggleLangMenu = (ev) => {
@@ -893,6 +1094,8 @@
     applyThemeAndPrefs();
     syncSpeedUi();
     syncHeaderSummary();
+    syncMiniPlayerAndBrand();
+    ensureAnimLoop();
 
     const res = await safeSend({ target: "background", type: "GET_STATE" });
     if (res?.state) {
