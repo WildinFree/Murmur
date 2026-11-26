@@ -74,7 +74,10 @@ CURATED_SAMPLES: dict[str, str] = {
     "bm_fable": "Expressive theatrical British storytelling voice",
     "bm_george": "Measured formal British prose tone",
     "bm_lewis": "Calm thoughtful British academic cadence",
-    "hf_alpha": "नमस्ते! किसी भी पाठ को चुनें और सुनें।",
+    "hf_alpha": "स्पष्ट और संतुलित हिंदी व अंग्रेज़ी पठन",
+    "hf_beta": "सहज और मधुर वाचन लंबे लेखों के लिए",
+    "hm_omega": "गंभीर और स्थिर हिंदी समाचार शैली",
+    "hm_psi": "तेज़ और स्पष्ट संवाद वाचन शैली",
     "ef_dora": "Voz clara y natural para leer artículos completos",
     "ff_siwis": "Voix française fluide et posée pour la lecture",
     "im_nicola": "Voce italiana chiara ed equilibrata",
@@ -227,6 +230,10 @@ class VoiceRegistry:
 
     @staticmethod
     def preview_text_for(voice: VoiceInfo) -> str:
+        if voice.lang_code == "h":
+            spoken_name = HINDI_SPOKEN_NAMES.get(voice.id, voice.name)
+            if voice.gender == "male":
+                return f"नमस्ते, मैं {spoken_name} हूँ, और मैं आपके चुने हुए किसी भी हिंदी या अंग्रेज़ी पाठ को स्पष्ट रूप से पढ़ सकता हूँ।"
+            return f"नमस्ते, मैं {spoken_name} हूँ, और मैं आपके चुने हुए किसी भी हिंदी या अंग्रेज़ी पाठ को स्पष्ट रूप से पढ़ सकती हूँ।"
         tmpl = PREVIEW_TEXTS.get(voice.lang_code, PREVIEW_TEXTS["a"])
-        spoken_name = HINDI_SPOKEN_NAMES.get(voice.id, voice.name) if voice.lang_code == "h" else voice.name
-        return tmpl.replace("{name}", spoken_name)
+        return tmpl.replace("{name}", voice.name)

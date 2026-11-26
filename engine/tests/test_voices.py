@@ -26,10 +26,15 @@ def test_discovers_all_voices_including_newer_english_and_multilingual():
     }
     assert expected_english.issubset(ids)
     en_count = sum(1 for v in voices if v.lang == "en")
+    hi_count = sum(1 for v in voices if v.lang == "hi")
     assert en_count >= 28
+    assert hi_count >= 4
 
     for other_id, expected_lang in (
         ("hf_alpha", "Hindi"),
+        ("hf_beta", "Hindi"),
+        ("hm_omega", "Hindi"),
+        ("hm_psi", "Hindi"),
         ("ef_dora", "Spanish"),
         ("ff_siwis", "French"),
         ("im_nicola", "Italian"),
@@ -72,7 +77,11 @@ def test_voice_metadata_and_fallback_resolution():
     assert hf.accent == "Indian"
     assert hf.gender == "female"
     hf_prev = registry.preview_text_for(hf)
-    assert "नमस्ते" in hf_prev and "अल्फ़ा" in hf_prev and len(hf_prev.split()) >= 8
+    assert "नमस्ते" in hf_prev and "अल्फ़ा" in hf_prev and "सकती" in hf_prev and len(hf_prev.split()) >= 8
+
+    hm = registry.get("hm_omega")
+    assert hm is not None and hm.gender == "male"
+    assert "सकता" in registry.preview_text_for(hm)
 
     bf = registry.get("bf_emma")
     assert bf is not None

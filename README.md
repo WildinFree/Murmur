@@ -108,7 +108,7 @@ Murmur/
         ├── am_adam.pt         (American English Male, plus am_echo..am_santa)
         ├── bf_emma.pt         (British English Female, plus bf_alice..bf_lily)
         ├── bm_george.pt       (British English Male, plus bm_daniel..bm_lewis)
-        ├── hf_alpha.pt        (Hindi, auto-discovered if present)
+        ├── hf_alpha.pt        (Hindi Female/Male: hf_alpha, hf_beta, hm_omega, hm_psi)
         └── ...                (any additional *.pt Kokoro voices are auto-discovered!)
 ```
 
@@ -123,7 +123,7 @@ from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id='hexgrad/Kokoro-82M',
     local_dir='model',
-    allow_patterns=['config.json', 'kokoro-v1_0.pth', 'voices/af_*.pt', 'voices/am_*.pt', 'voices/bf_*.pt', 'voices/bm_*.pt', 'voices/hf_*.pt'],
+    allow_patterns=['config.json', 'kokoro-v1_0.pth', 'voices/af_*.pt', 'voices/am_*.pt', 'voices/bf_*.pt', 'voices/bm_*.pt', 'voices/hf_*.pt', 'voices/hm_*.pt'],
 )
 print('Downloaded Kokoro-82M files to model/')
 "
