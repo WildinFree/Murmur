@@ -1,4 +1,4 @@
-"""Unit tests for automatic local voice discovery across all Kokoro .pt assets."""
+"""Unit tests for automatic local voice discovery and human-friendly Hindi voice names."""
 
 from pathlib import Path
 import shutil
@@ -11,7 +11,7 @@ sys.path.insert(0, str(ENGINE_ROOT))
 from murmur_engine.voices import VoiceRegistry  # noqa: E402
 
 
-def test_discovers_all_voices_including_newer_english_and_multilingual():
+def test_discovers_only_english_and_hindi_voices_with_friendly_names():
     registry = VoiceRegistry(MODEL_DIR)
     voices = registry.list_voices()
     ids = {v.id for v in voices}
@@ -24,25 +24,12 @@ def test_discovers_all_voices_including_newer_english_and_multilingual():
         "bf_alice", "bf_emma", "bf_isabella", "bf_lily",
         "bm_daniel", "bm_fable", "bm_george", "bm_lewis",
     }
+    expected_hindi = {"hf_meera", "hf_kavya", "hm_kabir", "hm_rohan"}
     assert expected_english.issubset(ids)
-    en_count = sum(1 for v in voices if v.lang == "en")
-    hi_count = sum(1 for v in voices if v.lang == "hi")
-    assert en_count >= 28
-    assert hi_count >= 4
-
-    for other_id, expected_lang in (
-        ("hf_alpha", "Hindi"),
-        ("hf_beta", "Hindi"),
-        ("hm_omega", "Hindi"),
-        ("hm_psi", "Hindi"),
-        ("ef_dora", "Spanish"),
-        ("ff_siwis", "French"),
-        ("im_nicola", "Italian"),
-        ("pf_dora", "Portuguese"),
-    ):
-        v = registry.get(other_id)
-        assert v is not None, f"Missing auto-discovered voice: {other_id}"
-        assert v.language == expected_lang
+    assert expected_hindi.issubset(ids)
+    assert {v.lang for v in voices} == {"en", "hi"}
+    assert sum(1 for v in voices if v.lang == "en") == 28
+    assert sum(1 for v in voices if v.lang == "hi") == 4
 
 
 def test_auto_discovers_arbitrary_dropped_pt_files(tmp_path: Path):
@@ -69,19 +56,21 @@ def test_auto_discovers_arbitrary_dropped_pt_files(tmp_path: Path):
     assert resolved.accent == "British"
 
 
-def test_voice_metadata_and_fallback_resolution():
+def test_voice_metadata_legacy_aliases_and_fallback_resolution():
     registry = VoiceRegistry(MODEL_DIR)
-    hf = registry.get("hf_alpha")
-    assert hf is not None
-    assert hf.language == "Hindi"
-    assert hf.accent == "Indian"
-    assert hf.gender == "female"
-    hf_prev = registry.preview_text_for(hf)
-    assert "नमस्ते" in hf_prev and "अल्फ़ा" in hf_prev and "सकती" in hf_prev and len(hf_prev.split()) >= 8
+    meera = registry.get("hf_meera")
+    assert meera is not None
+    assert meera.name == "Meera"
+    assert meera.language == "Hindi"
+    assert meera.accent == "Indian"
+    assert meera.gender == "female"
+    meera_prev = registry.preview_text_for(meera)
+    assert "नमस्ते" in meera_prev and "मीरा" in meera_prev and "सकती" in meera_prev
 
-    hm = registry.get("hm_omega")
-    assert hm is not None and hm.gender == "male"
-    assert "सकता" in registry.preview_text_for(hm)
+    kabir = registry.get("hm_kabir")
+    assert kabir is not None and kabir.name == "Kabir" and kabir.gender == "male"
+    kabir_prev = registry.preview_text_for(kabir)
+    assert "कबीर" in kabir_prev and "सकता" in kabir_prev
 
     bf = registry.get("bf_emma")
     assert bf is not None
@@ -91,5 +80,7 @@ def test_voice_metadata_and_fallback_resolution():
     bf_prev = registry.preview_text_for(bf)
     assert "Emma" in bf_prev and "!" not in bf_prev and len(bf_prev.split()) >= 10
 
-    fallback = registry.resolve("nonexistent_voice_id")
-    assert fallback.id == "af_heart"
+    # Legacy IDs resolve cleanly to renamed Hindi voices, and unknown IDs fall back safely
+    assert registry.resolve("hf_alpha").id == "hf_meera"
+    assert registry.resolve("hm_omega").id == "hm_kabir"
+    assert registry.resolve("nonexistent_voice_id").id == "af_heart"

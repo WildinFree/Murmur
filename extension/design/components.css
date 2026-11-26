@@ -440,6 +440,47 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
+/* M3 Connected Segmented Group (Settings Theme Switch) */
+.m-connected-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.m-connected-btn {
+  flex: 1 1 0;
+  padding: 6px 10px;
+  min-height: 30px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-label-size);
+  font-weight: 500;
+  border-radius: var(--md-sys-shape-group-inner);
+  white-space: nowrap;
+}
+
+.m-connected-btn:first-child {
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+}
+
+.m-connected-btn:last-child {
+  border-top-right-radius: 20px;
+  border-bottom-right-radius: 20px;
+}
+
+.m-connected-btn:hover {
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.m-connected-btn[aria-pressed="true"] {
+  padding-inline: 13px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 20px;
+  font-weight: 600;
+}
+
 /* M3 Expressive Split Toggle Button for Multi-Language Voices */
 .m-lang-split-wrap {
   position: relative;

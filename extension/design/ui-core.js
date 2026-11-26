@@ -402,14 +402,10 @@
     { id: "bm_fable", name: "Fable", lang: "en", language: "English", meta: "UK · Male", sample: "Expressive theatrical British storytelling voice" },
     { id: "bm_george", name: "George", lang: "en", language: "English", meta: "UK · Male", sample: "Measured formal British prose tone" },
     { id: "bm_lewis", name: "Lewis", lang: "en", language: "English", meta: "UK · Male", sample: "Calm thoughtful British academic cadence" },
-    { id: "hf_alpha", name: "Alpha", lang: "hi", language: "Hindi", meta: "HI · Female", sample: "स्पष्ट और संतुलित हिंदी व अंग्रेज़ी पठन" },
-    { id: "hf_beta", name: "Beta", lang: "hi", language: "Hindi", meta: "HI · Female", sample: "सहज और मधुर वाचन लंबे लेखों के लिए" },
-    { id: "hm_omega", name: "Omega", lang: "hi", language: "Hindi", meta: "HI · Male", sample: "गंभीर और स्थिर हिंदी समाचार शैली" },
-    { id: "hm_psi", name: "Psi", lang: "hi", language: "Hindi", meta: "HI · Male", sample: "तेज़ और स्पष्ट संवाद वाचन शैली" },
-    { id: "ef_dora", name: "Dora", lang: "es", language: "Spanish", meta: "ES · Female", sample: "Voz clara y natural para leer artículos completos" },
-    { id: "ff_siwis", name: "Siwis", lang: "fr", language: "French", meta: "FR · Female", sample: "Voix française fluide et posée pour la lecture" },
-    { id: "im_nicola", name: "Nicola", lang: "it", language: "Italian", meta: "IT · Male", sample: "Voce italiana chiara ed equilibrata" },
-    { id: "pf_dora", name: "Dora", lang: "pt", language: "Portuguese", meta: "PT · Female", sample: "Voz brasileira natural e expressiva para leitura" },
+    { id: "hf_meera", name: "Meera", lang: "hi", language: "Hindi", meta: "HI · Female", sample: "स्पष्ट और संतुलित हिंदी व अंग्रेज़ी पठन" },
+    { id: "hf_kavya", name: "Kavya", lang: "hi", language: "Hindi", meta: "HI · Female", sample: "सहज और मधुर वाचन लंबे लेखों के लिए" },
+    { id: "hm_kabir", name: "Kabir", lang: "hi", language: "Hindi", meta: "HI · Male", sample: "गंभीर और स्थिर हिंदी समाचार शैली" },
+    { id: "hm_rohan", name: "Rohan", lang: "hi", language: "Hindi", meta: "HI · Male", sample: "तेज़ और स्पष्ट संवाद वाचन शैली" },
   ]);
 
   const PALETTES_META = Object.freeze([

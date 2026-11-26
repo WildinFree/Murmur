@@ -8,6 +8,7 @@ import {
   detectScriptLang,
   getVoiceLangGroup,
   isLatinLangGroup,
+  mapLegacyVoiceId,
   normalizePaletteId,
 } from "./constants.js";
 
@@ -33,13 +34,14 @@ export function normalizePrefs(raw) {
   const base = defaultPrefs();
   const data = raw && typeof raw === "object" ? raw : {};
   const rawMap = data.voiceByLang && typeof data.voiceByLang === "object" ? data.voiceByLang : {};
-  const fallbackVoice = typeof data.voiceId === "string" && data.voiceId ? data.voiceId : null;
+  const fallbackVoice =
+    typeof data.voiceId === "string" && data.voiceId ? mapLegacyVoiceId(data.voiceId) : null;
   const fallbackLang = fallbackVoice ? getVoiceLangGroup(fallbackVoice) : base.lastLang;
 
   const voiceByLang = { ...DEFAULT_VOICE_BY_LANG };
   for (const [k, v] of Object.entries(rawMap)) {
     if (typeof v === "string" && v) {
-      voiceByLang[k] = v;
+      voiceByLang[k] = mapLegacyVoiceId(v);
     }
   }
   if (fallbackVoice && !voiceByLang[fallbackLang]) {

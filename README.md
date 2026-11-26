@@ -58,7 +58,7 @@
 ## Key Features
 
 - **100% Offline Local CPU Speech (`Kokoro-82M`):** Runs locally through Python PyTorch + Chrome Native Messaging (`stdio`), keeping every webpage private with `0` external network requests and `0 MB` GPU VRAM usage.
-- **Automatic Voice Discovery & Multi-Language Support:** Automatically detects **every `.pt` voice file** placed in `model/voices/`, supporting all `28` official American & British English Kokoro voices out of the box alongside Hindi, Spanish, French, Italian, Portuguese, and custom `.pt` voice files—managed cleanly via an **M3 Split Language Button** (`English (28) | ▾`). Includes automatic Devanagari script detection and per-language voice memory.
+- **Automatic Voice Discovery & Split Language Picker:** Automatically detects **every `.pt` voice file** placed in `model/voices/` (shipped setup includes all `28` American & British English voices + `4` Hindi voices: `Meera`, `Kavya`, `Kabir`, `Rohan`) and manages languages cleanly via an M3 Expressive **Split Language Button** (`English (28) | ▾`) with automatic Devanagari script detection and per-language voice memory.
 - **Non-Destructive Highlighting & Smart Auto-Scroll:** Uses native `CSS.highlights` (`::highlight(murmur-sentence)` and `::highlight(murmur-word)`) so webpage DOM markup never mutates, and pauses auto-scrolling automatically if you scroll manually.
 - **Selection Badge & Interactive Region Picker (`Alt+Shift+R`):** Highlight any text for an icon-only floating **Listen** badge (automatically hides and clears selection when played), or launch **Pick region** to hover readable blocks, widen/narrow (`ArrowUp` / `ArrowDown`), and read Shadow DOM / same-origin iframe sections while skipping navbars and ads.
 - **Floating Player & Edge-Snap Wall Dock:**
@@ -108,7 +108,7 @@ Murmur/
         ├── am_adam.pt         (American English Male, plus am_echo..am_santa)
         ├── bf_emma.pt         (British English Female, plus bf_alice..bf_lily)
         ├── bm_george.pt       (British English Male, plus bm_daniel..bm_lewis)
-        ├── hf_alpha.pt        (Hindi Female/Male: hf_alpha, hf_beta, hm_omega, hm_psi)
+        ├── hf_meera.pt        (Hindi voices; upstream hf_alpha/hf_beta/hm_omega/hm_psi can also be renamed to hf_meera/hf_kavya/hm_kabir/hm_rohan)
         └── ...                (any additional *.pt Kokoro voices are auto-discovered!)
 ```
 

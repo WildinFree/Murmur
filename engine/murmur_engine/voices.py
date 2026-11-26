@@ -39,10 +39,28 @@ PREVIEW_TEXTS: dict[str, str] = {
 }
 
 HINDI_SPOKEN_NAMES: dict[str, str] = {
-    "hf_alpha": "अल्फ़ा",
-    "hf_beta": "बीटा",
-    "hm_omega": "ओमेगा",
-    "hm_psi": "साई",
+    "hf_meera": "मीरा",
+    "hf_kavya": "काव्या",
+    "hm_kabir": "कबीर",
+    "hm_rohan": "रोहन",
+    "hf_alpha": "मीरा",
+    "hf_beta": "काव्या",
+    "hm_omega": "कबीर",
+    "hm_psi": "रोहन",
+}
+
+LEGACY_VOICE_ALIASES: dict[str, str] = {
+    "hf_alpha": "hf_meera",
+    "hf_beta": "hf_kavya",
+    "hm_omega": "hm_kabir",
+    "hm_psi": "hm_rohan",
+}
+
+FRIENDLY_DISPLAY_NAMES: dict[str, str] = {
+    "hf_alpha": "Meera",
+    "hf_beta": "Kavya",
+    "hm_omega": "Kabir",
+    "hm_psi": "Rohan",
 }
 
 CURATED_SAMPLES: dict[str, str] = {
@@ -74,23 +92,19 @@ CURATED_SAMPLES: dict[str, str] = {
     "bm_fable": "Expressive theatrical British storytelling voice",
     "bm_george": "Measured formal British prose tone",
     "bm_lewis": "Calm thoughtful British academic cadence",
+    "hf_meera": "स्पष्ट और संतुलित हिंदी व अंग्रेज़ी पठन",
+    "hf_kavya": "सहज और मधुर वाचन लंबे लेखों के लिए",
+    "hm_kabir": "गंभीर और स्थिर हिंदी समाचार शैली",
+    "hm_rohan": "तेज़ और स्पष्ट संवाद वाचन शैली",
     "hf_alpha": "स्पष्ट और संतुलित हिंदी व अंग्रेज़ी पठन",
     "hf_beta": "सहज और मधुर वाचन लंबे लेखों के लिए",
     "hm_omega": "गंभीर और स्थिर हिंदी समाचार शैली",
     "hm_psi": "तेज़ और स्पष्ट संवाद वाचन शैली",
-    "ef_dora": "Voz clara y natural para leer artículos completos",
-    "ff_siwis": "Voix française fluide et posée pour la lecture",
-    "im_nicola": "Voce italiana chiara ed equilibrata",
-    "pf_dora": "Voz brasileira natural e expressiva para leitura",
 }
 
 DEFAULT_VOICES: dict[str, str] = {
     "en": "af_heart",
-    "hi": "hf_alpha",
-    "es": "ef_dora",
-    "fr": "ff_siwis",
-    "it": "im_nicola",
-    "pt": "pf_dora",
+    "hi": "hf_meera",
 }
 
 LANG_SORT_ORDER: dict[str, int] = {
@@ -144,7 +158,7 @@ def _parse_voice_filename(pt_file: Path) -> VoiceInfo:
             language = f"Language ({lang_code.upper()})"
             short_tag = lang_code.upper()
             accent = short_tag
-        display_name = raw_name.replace("_", " ").title()
+        display_name = FRIENDLY_DISPLAY_NAMES.get(stem, raw_name.replace("_", " ").title())
         gender_label = gender.title() if gender in ("female", "male") else "Voice"
         meta = f"{short_tag} · {gender_label}"
         fallback_sample = f"{accent} · {gender_label} local neural voice"
@@ -218,6 +232,10 @@ class VoiceRegistry:
             self.refresh()
         if voice_id and voice_id in self._voices:
             return self._voices[voice_id]
+        if voice_id and voice_id in LEGACY_VOICE_ALIASES:
+            mapped = LEGACY_VOICE_ALIASES[voice_id]
+            if mapped in self._voices:
+                return self._voices[mapped]
         fallback_id = DEFAULT_VOICES.get(preferred_lang)
         if fallback_id and fallback_id in self._voices:
             return self._voices[fallback_id]

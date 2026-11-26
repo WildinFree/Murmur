@@ -632,6 +632,17 @@
     if (st.voiceId) ui.activeVoiceId = st.voiceId;
     if (st.speed != null) ui.activeSpeed = Number(st.speed) || 1.0;
 
+    // Repair stale voiceId from previous builds or removed language packs
+    const catalog = getCatalogVoices();
+    if (catalog.length > 0 && !findVoiceById(ui.activeVoiceId)) {
+      const fallback = catalog.find((x) => x.id === "af_heart") || catalog[0];
+      if (fallback) {
+        ui.activeVoiceId = fallback.id;
+        ui.prefs.voiceId = fallback.id;
+        safeSend({ target: "background", type: "SET_VOICE", voiceId: fallback.id });
+      }
+    }
+
     if (!st.isPreview || (st.status !== "playing" && st.status !== "buffering")) {
       ui.previewingVoiceId = null;
     }

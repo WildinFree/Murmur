@@ -18,12 +18,20 @@ export const VALID_PALETTES = Object.freeze([
 
 export const DEFAULT_VOICE_BY_LANG = Object.freeze({
   en: "af_heart",
-  hi: "hf_alpha",
-  es: "ef_dora",
-  fr: "ff_siwis",
-  it: "im_nicola",
-  pt: "pf_dora",
+  hi: "hf_meera",
 });
+
+export const LEGACY_VOICE_ALIASES = Object.freeze({
+  hf_alpha: "hf_meera",
+  hf_beta: "hf_kavya",
+  hm_omega: "hm_kabir",
+  hm_psi: "hm_rohan",
+});
+
+export function mapLegacyVoiceId(voiceId) {
+  const s = String(voiceId || "").trim();
+  return LEGACY_VOICE_ALIASES[s] || s;
+}
 
 const PREFIX_LANG_GROUP = Object.freeze({
   a: "en",

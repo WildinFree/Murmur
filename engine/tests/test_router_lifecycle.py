@@ -31,7 +31,7 @@ def test_real_router_synthesis_cache_cancellation_and_idle_rss_recovery():
         ready = read_frame(proc.stdout)
         assert ready is not None and ready["type"] == "host_ready"
         voice_ids = {v["id"] for v in ready["voices"]}
-        assert {"af_heart", "af_bella", "bf_emma", "hf_alpha"}.issubset(voice_ids)
+        assert {"af_heart", "af_bella", "bf_emma", "hf_meera"}.issubset(voice_ids)
         assert len(ready["voices"]) >= 9
         assert ready["routerRssMb"] is not None and ready["routerRssMb"] < 35.0
 
@@ -102,7 +102,7 @@ def test_real_router_synthesis_cache_cancellation_and_idle_rss_recovery():
                 "type": "synthesize",
                 "sessionId": "int-2",
                 "genId": 3,
-                "voiceId": "hf_alpha",
+                "voiceId": "hf_meera",
                 "speed": 1.0,
                 "text": "यह पहला वाक्य है। आज हम Chrome Extension देखेंगे।",
                 "enforceLookahead": False,
