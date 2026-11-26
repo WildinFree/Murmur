@@ -1,4 +1,4 @@
-// Persistent user preferences in chrome.storage.local (EN/HI voices, theme/palette, & player dock memory).
+// Persistent user preferences in chrome.storage.local (multi-language voices, theme/palette, & dock memory).
 
 import {
   DEFAULT_VOICE_BY_LANG,
@@ -7,6 +7,7 @@ import {
   defaultPrefs,
   detectScriptLang,
   getVoiceLangGroup,
+  isLatinLangGroup,
   normalizePaletteId,
 } from "./constants.js";
 
@@ -35,12 +36,20 @@ export function normalizePrefs(raw) {
   const fallbackVoice = typeof data.voiceId === "string" && data.voiceId ? data.voiceId : null;
   const fallbackLang = fallbackVoice ? getVoiceLangGroup(fallbackVoice) : base.lastLang;
 
-  const voiceByLang = {
-    en: typeof rawMap.en === "string" && rawMap.en ? rawMap.en : fallbackLang === "en" && fallbackVoice ? fallbackVoice : DEFAULT_VOICE_BY_LANG.en,
-    hi: typeof rawMap.hi === "string" && rawMap.hi ? rawMap.hi : fallbackLang === "hi" && fallbackVoice ? fallbackVoice : DEFAULT_VOICE_BY_LANG.hi,
-  };
+  const voiceByLang = { ...DEFAULT_VOICE_BY_LANG };
+  for (const [k, v] of Object.entries(rawMap)) {
+    if (typeof v === "string" && v) {
+      voiceByLang[k] = v;
+    }
+  }
+  if (fallbackVoice && !voiceByLang[fallbackLang]) {
+    voiceByLang[fallbackLang] = fallbackVoice;
+  }
 
-  const lastLang = data.lastLang === "hi" || data.lastLang === "en" ? data.lastLang : fallbackLang;
+  const lastLang =
+    typeof data.lastLang === "string" && data.lastLang
+      ? data.lastLang
+      : fallbackLang;
   const activeVoice = fallbackVoice || voiceByLang[lastLang] || DEFAULT_VOICE_BY_LANG.en;
   const rawSpeed = Number(data.speed);
   const speed = Number.isFinite(rawSpeed) ? Math.max(0.5, Math.min(2.0, rawSpeed)) : base.speed;
@@ -104,5 +113,13 @@ export function resolveVoiceForText({ explicitVoiceId, text, prefs }) {
     return explicitVoiceId;
   }
   const scriptLang = detectScriptLang(text);
-  return normalized.voiceByLang[scriptLang] || normalized.voiceId || DEFAULT_VOICE_BY_LANG.en;
+  if (scriptLang !== "en") {
+    return normalized.voiceByLang[scriptLang] || normalized.voiceId || DEFAULT_VOICE_BY_LANG.en;
+  }
+  // Keep user's active Latin-script voice (EN/ES/FR/IT/PT/custom) unless a non-Latin voice was left active.
+  const activeLang = getVoiceLangGroup(normalized.voiceId);
+  if (isLatinLangGroup(activeLang)) {
+    return normalized.voiceId;
+  }
+  return normalized.voiceByLang.en || DEFAULT_VOICE_BY_LANG.en;
 }

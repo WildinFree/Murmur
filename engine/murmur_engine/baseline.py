@@ -120,8 +120,10 @@ class KokoroPyTorchEngine:
         speed: float = 1.0,
     ) -> list[SynthesisChunk]:
         """Synthesize text using the selected local voice and return all generated chunks."""
+        if voice_id not in self.voices:
+            self.voices = {v.id: v for v in discover_voices(self.model_dir)}
         voice = self.voices[voice_id]
-        pipeline = self._get_pipeline(voice.lang_code)
+        pipeline = self._get_pipeline(voice.pipeline_lang_code)
         pack = self._get_voice_tensor(voice_id)
 
         chunks: list[SynthesisChunk] = []

@@ -118,9 +118,10 @@
       <div class="m-section">
         <div class="m-section-head">
           <span class="m-section-title">Voices</span>
-          <div class="m-connected-group" role="group" aria-label="Language filter" style="width:170px">
-            <button class="m-btn m-connected-btn" id="lang-en" type="button" aria-pressed="true">English (8)</button>
-            <button class="m-btn m-connected-btn" id="lang-hi" type="button" aria-pressed="false">Hindi (1)</button>
+          <div class="m-lang-split-wrap" id="lang-split-wrap">
+            <button class="m-btn m-lang-main-btn" id="lang-current-btn" type="button" aria-label="Selected language">English (28)</button>
+            <button class="m-btn m-lang-toggle-btn" id="lang-menu-btn" type="button" aria-expanded="false" aria-haspopup="menu" aria-label="Select voice language"></button>
+            <div class="m-lang-menu" id="lang-menu" hidden role="menu" aria-label="Available voice languages"></div>
           </div>
         </div>
         <div class="m-voice-list" id="popup-voice-list" role="radiogroup" aria-label="Available local voices"></div>

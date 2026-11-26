@@ -3,6 +3,7 @@
 export const HOST_NAME = "com.murmur.tts";
 export const SESSION_KEY = "murmur_session";
 export const PREFS_KEY = "murmur_prefs";
+export const VOICES_CATALOG_KEY = "murmur_voices";
 
 export const VALID_PALETTES = Object.freeze([
   "expressive-lilac",
@@ -18,7 +19,25 @@ export const VALID_PALETTES = Object.freeze([
 export const DEFAULT_VOICE_BY_LANG = Object.freeze({
   en: "af_heart",
   hi: "hf_alpha",
+  es: "ef_dora",
+  fr: "ff_siwis",
+  it: "im_nicola",
+  pt: "pf_dora",
 });
+
+const PREFIX_LANG_GROUP = Object.freeze({
+  a: "en",
+  b: "en",
+  h: "hi",
+  e: "es",
+  f: "fr",
+  i: "it",
+  p: "pt",
+  j: "ja",
+  z: "zh",
+});
+
+const LATIN_LANG_GROUPS = new Set(["en", "es", "fr", "it", "pt", "custom"]);
 
 export function defaultPlayerDock() {
   return {
@@ -75,7 +94,17 @@ export function defaultSession() {
 }
 
 export function getVoiceLangGroup(voiceId) {
-  return String(voiceId || "").startsWith("h") ? "hi" : "en";
+  const s = String(voiceId || "").trim().toLowerCase();
+  const idx = s.indexOf("_");
+  if (idx === 2) {
+    const ch = s[0];
+    return PREFIX_LANG_GROUP[ch] || ch;
+  }
+  return s ? "custom" : "en";
+}
+
+export function isLatinLangGroup(langGroup) {
+  return LATIN_LANG_GROUPS.has(String(langGroup || "en").toLowerCase());
 }
 
 export function normalizePaletteId(rawPalette) {

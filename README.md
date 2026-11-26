@@ -58,7 +58,7 @@
 ## Key Features
 
 - **100% Offline Local CPU Speech (`Kokoro-82M`):** Runs locally through Python PyTorch + Chrome Native Messaging (`stdio`), keeping every webpage private with `0` external network requests and `0 MB` GPU VRAM usage.
-- **English & Hindi Voices (`9` curated voices):** Includes `8` American/British English voices (`Heart`, `Bella`, `Nicole`, `Sarah`, `Adam`, `Michael`, `Emma`, `George`) plus Hindi (`Alpha`) with automatic Devanagari vs. Latin script detection and independent per-language voice memory.
+- **Automatic Voice Discovery & Multi-Language Support:** Automatically detects **every `.pt` voice file** placed in `model/voices/`, supporting all `28` official American & British English Kokoro voices out of the box alongside Hindi, Spanish, French, Italian, Portuguese, and custom `.pt` voice files—managed cleanly via an **M3 Split Language Button** (`English (28) | ▾`). Includes automatic Devanagari script detection and per-language voice memory.
 - **Non-Destructive Highlighting & Smart Auto-Scroll:** Uses native `CSS.highlights` (`::highlight(murmur-sentence)` and `::highlight(murmur-word)`) so webpage DOM markup never mutates, and pauses auto-scrolling automatically if you scroll manually.
 - **Selection Badge & Interactive Region Picker (`Alt+Shift+R`):** Highlight any text for an icon-only floating **Listen** badge (automatically hides and clears selection when played), or launch **Pick region** to hover readable blocks, widen/narrow (`ArrowUp` / `ArrowDown`), and read Shadow DOM / same-origin iframe sections while skipping navbars and ads.
 - **Floating Player & Edge-Snap Wall Dock:**
@@ -85,8 +85,8 @@
 ### Step 1: Clone the repository
 
 ```powershell
-git clone https://github.com/WildinFree/murmur.git
-cd murmur
+git clone https://github.com/WildinFree/Murmur.git
+cd Murmur
 ```
 
 ---
@@ -104,32 +104,27 @@ Murmur/
     ├── config.json
     ├── kokoro-v1_0.pth
     └── voices/
-        ├── af_bella.pt
-        ├── af_heart.pt
-        ├── af_nicole.pt
-        ├── af_sarah.pt
-        ├── am_adam.pt
-        ├── am_michael.pt
-        ├── bf_emma.pt
-        ├── bm_george.pt
-        └── hf_alpha.pt
+        ├── af_heart.pt        (American English Female, plus af_alloy..af_sky)
+        ├── am_adam.pt         (American English Male, plus am_echo..am_santa)
+        ├── bf_emma.pt         (British English Female, plus bf_alice..bf_lily)
+        ├── bm_george.pt       (British English Male, plus bm_daniel..bm_lewis)
+        ├── hf_alpha.pt        (Hindi, auto-discovered if present)
+        └── ...                (any additional *.pt Kokoro voices are auto-discovered!)
 ```
 
-> **Note:** `model/` is singular (not `models/`). At least `config.json`, `kokoro-v1_0.pth`, and the English/Hindi `.pt` voices in `model/voices/` are required. Extra non-EN/HI voices (such as `ef_dora.pt`) are safely ignored if present.
+> **Note:** `model/` is singular (not `models/`). At least `config.json`, `kokoro-v1_0.pth`, and one or more `.pt` files in `model/voices/` are required. Any `.pt` voices placed inside `model/voices/` are picked up automatically by Murmur's voice menu.
 
-**Quick download option using Python / Hugging Face Hub (`hf_hub_download`):**
+**Quick download option using Python / Hugging Face Hub (`snapshot_download`):**
 
 ```powershell
 python -m pip install huggingface_hub
 python -c "
-from huggingface_hub import hf_hub_download
-for f in [
-    'config.json', 'kokoro-v1_0.pth',
-    'voices/af_heart.pt', 'voices/af_bella.pt', 'voices/af_nicole.pt',
-    'voices/af_sarah.pt', 'voices/am_adam.pt', 'voices/am_michael.pt',
-    'voices/bf_emma.pt', 'voices/bm_george.pt', 'voices/hf_alpha.pt',
-]:
-    hf_hub_download(repo_id='hexgrad/Kokoro-82M', filename=f, local_dir='model')
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id='hexgrad/Kokoro-82M',
+    local_dir='model',
+    allow_patterns=['config.json', 'kokoro-v1_0.pth', 'voices/af_*.pt', 'voices/am_*.pt', 'voices/bf_*.pt', 'voices/bm_*.pt', 'voices/hf_*.pt'],
+)
 print('Downloaded Kokoro-82M files to model/')
 "
 ```

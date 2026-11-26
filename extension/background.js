@@ -136,6 +136,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "GET_STATE":
         sendResponse({ ok: true, state: await controller.getPublicState() });
         return;
+      case "REFRESH_VOICES":
+        sendResponse({ ok: true, state: await controller.refreshVoices() });
+        return;
       case "GET_PREFS": {
         const state = await controller.getPublicState();
         sendResponse({ ok: true, prefs: state.prefs });

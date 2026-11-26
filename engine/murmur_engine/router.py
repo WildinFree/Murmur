@@ -364,6 +364,7 @@ class NativeMessagingRouter:
             return True
 
         if mtype == "get_voices":
+            self.registry.refresh()
             self.emit_chrome({"type": "voices", "voices": self.registry.to_dict_list()})
             return True
 

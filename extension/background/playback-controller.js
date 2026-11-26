@@ -1,6 +1,6 @@
 // Authoritative MV3 playback state machine, smart mid-speech switching, preview auto-resume, and host recovery.
 
-import { SESSION_KEY, defaultSession } from "../shared/constants.js";
+import { SESSION_KEY, VOICES_CATALOG_KEY, defaultSession } from "../shared/constants.js";
 import { getPrefs, recordVoiceChoice, resolveVoiceForText, savePrefs } from "../shared/prefs.js";
 import { NativeHostManager } from "./native-host.js";
 import { OffscreenClient } from "./offscreen-client.js";
@@ -15,6 +15,8 @@ export class PlaybackController {
     this._commandQueue = Promise.resolve();
     this._reconcilePromise = null;
     this._sessionCache = null;
+    this._voicesCache = null;
+    this._voicesWaiters = [];
     this._persistTimer = null;
     this._streamDoneGenId = 0;
     this._offscreen = new OffscreenClient();
@@ -140,9 +142,53 @@ export class PlaybackController {
     }
   }
 
+  async _getVoicesCatalog() {
+    if (Array.isArray(this._voicesCache) && this._voicesCache.length > 0) {
+      return this._voicesCache;
+    }
+    try {
+      const stored = await chrome.storage.local.get(VOICES_CATALOG_KEY);
+      if (Array.isArray(stored[VOICES_CATALOG_KEY]) && stored[VOICES_CATALOG_KEY].length > 0) {
+        this._voicesCache = stored[VOICES_CATALOG_KEY];
+        return this._voicesCache;
+      }
+    } catch {}
+    return null;
+  }
+
+  async _storeVoicesCatalog(voices) {
+    if (!Array.isArray(voices) || voices.length === 0) return;
+    this._voicesCache = voices;
+    await chrome.storage.local.set({ [VOICES_CATALOG_KEY]: voices }).catch(() => {});
+    const waiters = this._voicesWaiters.splice(0, this._voicesWaiters.length);
+    for (const resolve of waiters) {
+      try { resolve(voices); } catch {}
+    }
+  }
+
+  async refreshVoices({ timeoutMs = 900 } = {}) {
+    try {
+      const waitPromise = new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          const idx = this._voicesWaiters.indexOf(done);
+          if (idx >= 0) this._voicesWaiters.splice(idx, 1);
+          resolve(null);
+        }, timeoutMs);
+        const done = (voices) => {
+          clearTimeout(timer);
+          resolve(voices);
+        };
+        this._voicesWaiters.push(done);
+      });
+      this._host.post({ type: "get_voices" });
+      await waitPromise;
+    } catch {}
+    return this.getPublicState();
+  }
+
   async getPublicState() {
     await this.ensureReconciled();
-    const [prefs, sess] = await Promise.all([getPrefs(), this.getSession()]);
+    const [prefs, sess, voices] = await Promise.all([getPrefs(), this.getSession(), this._getVoicesCatalog()]);
     const isReadingActive = sess.sentences?.length > 0 && sess.status !== "idle" && sess.status !== "stopped";
     return {
       ...sess,
@@ -151,6 +197,7 @@ export class PlaybackController {
       highlightEnabled: prefs.highlightEnabled !== false,
       autoScroll: prefs.autoScroll !== false,
       prefs,
+      voices,
     };
   }
 
@@ -676,7 +723,14 @@ export class PlaybackController {
 
   async _handleHostMessage(msg) {
     if (msg.type === "host_ready") {
+      await this._storeVoicesCatalog(msg.voices);
       await this.setSession({ hostConnected: true });
+      return;
+    }
+    if (msg.type === "voices") {
+      await this._storeVoicesCatalog(msg.voices);
+      const full = await this.getPublicState();
+      this._broadcastState(full);
       return;
     }
     if (msg.type === "unloaded") {

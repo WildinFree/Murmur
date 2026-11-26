@@ -13,6 +13,7 @@
     splitSwatchSvg,
     createShapeAnimator,
     updateWavySliderEl,
+    LANGUAGE_DISPLAY_NAMES,
     VOICES_META,
     PALETTES_META,
     SPEED_OPTIONS,
@@ -23,12 +24,16 @@
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
   const shapeAnim = createShapeAnimator(reducedMotion);
 
+  const LANG_GROUP_ORDER = ["en", "hi", "es", "fr", "it", "pt", "ja", "zh", "custom"];
+
   const ui = {
     view: "main",
     speedOpen: false,
+    langMenuOpen: false,
     langFilter: "en",
     initialLangSynced: false,
-    renderedLang: null,
+    renderedSignature: null,
+    voicesCatalog: [...VOICES_META],
     activeVoiceId: "af_heart",
     activeSpeed: 1.0,
     prefs: {
@@ -77,6 +82,56 @@
     notice.hidden = false;
   }
 
+  function getCatalogVoices() {
+    return Array.isArray(ui.voicesCatalog) && ui.voicesCatalog.length > 0
+      ? ui.voicesCatalog
+      : VOICES_META;
+  }
+
+  function findVoiceById(id) {
+    const list = getCatalogVoices();
+    return list.find((x) => x.id === id) || null;
+  }
+
+  function inferVoiceLang(voice) {
+    if (!voice) return "en";
+    if (voice.lang) return voice.lang;
+    const id = String(voice.id || "").toLowerCase();
+    if (id.startsWith("h")) return "hi";
+    if (id.startsWith("e")) return "es";
+    if (id.startsWith("f")) return "fr";
+    if (id.startsWith("i")) return "it";
+    if (id.startsWith("p")) return "pt";
+    if (id.startsWith("j")) return "ja";
+    if (id.startsWith("z")) return "zh";
+    return "en";
+  }
+
+  function getLanguageGroups() {
+    const byLang = new Map();
+    for (const v of getCatalogVoices()) {
+      const lang = inferVoiceLang(v);
+      const label = v.language || LANGUAGE_DISPLAY_NAMES?.[lang] || lang.toUpperCase();
+      if (!byLang.has(lang)) {
+        byLang.set(lang, { lang, label, voices: [] });
+      }
+      byLang.get(lang).voices.push(v);
+    }
+    const groups = Array.from(byLang.values()).map((g) => ({
+      ...g,
+      count: g.voices.length,
+    }));
+    groups.sort((a, b) => {
+      const ia = LANG_GROUP_ORDER.indexOf(a.lang);
+      const ib = LANG_GROUP_ORDER.indexOf(b.lang);
+      if (ia !== -1 || ib !== -1) {
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      }
+      return a.label.localeCompare(b.label);
+    });
+    return groups;
+  }
+
   function renderStaticChrome() {
     document.getElementById("brand-cookie").innerHTML = morphShapeSvg(ui.playShape);
     document.getElementById("brand-cookie").dataset.shape = ui.playShape;
@@ -89,6 +144,7 @@
     document.getElementById("mini-stop").innerHTML = iconSvg("stop", 14);
 
     document.getElementById("btn-region").innerHTML = `${iconSvg("region", 15)}<span>Pick region</span>`;
+    document.getElementById("lang-menu-btn").innerHTML = iconSvg("chevronDown", 14);
     document.getElementById("sw-highlight-check").innerHTML = iconSvg("check", 12);
     document.getElementById("sw-autoscroll-check").innerHTML = iconSvg("check", 12);
     document.getElementById("sw-autodim-check").innerHTML = iconSvg("check", 12);
@@ -143,16 +199,97 @@
     }
   }
 
+  function selectLanguage(lang) {
+    const groups = getLanguageGroups();
+    const chosenGroup = groups.find((g) => g.lang === lang) || groups[0];
+    if (!chosenGroup) return;
+    ui.langFilter = chosenGroup.lang;
+    ui.langMenuOpen = false;
+
+    const st = ui.session;
+    const idleOrStopped = !st || !st.sentences?.length || st.status === "idle" || st.status === "stopped";
+    const curVoiceObj = findVoiceById(ui.activeVoiceId);
+    if (idleOrStopped && inferVoiceLang(curVoiceObj) !== chosenGroup.lang) {
+      const remembered = ui.prefs?.voiceByLang?.[chosenGroup.lang];
+      const nextVoiceObj =
+        chosenGroup.voices.find((x) => x.id === remembered) || chosenGroup.voices[0];
+      if (nextVoiceObj) {
+        ui.activeVoiceId = nextVoiceObj.id;
+        ui.prefs.voiceId = nextVoiceObj.id;
+        syncHeaderSummary();
+        safeSend({ target: "background", type: "SET_VOICE", voiceId: nextVoiceObj.id });
+      }
+    }
+    syncLanguageSplitUi();
+    ensureVoiceRowsBuilt();
+  }
+
+  function syncLanguageSplitUi() {
+    const groups = getLanguageGroups();
+    if (groups.length > 0 && !groups.some((g) => g.lang === ui.langFilter)) {
+      ui.langFilter = groups[0].lang;
+    }
+    const activeGroup = groups.find((g) => g.lang === ui.langFilter) || {
+      lang: "en",
+      label: "English",
+      count: 0,
+    };
+
+    const currentBtn = document.getElementById("lang-current-btn");
+    const menuBtn = document.getElementById("lang-menu-btn");
+    const menu = document.getElementById("lang-menu");
+    if (!currentBtn || !menuBtn || !menu) return;
+
+    currentBtn.textContent = `${activeGroup.label} (${activeGroup.count})`;
+    menuBtn.setAttribute("aria-expanded", String(ui.langMenuOpen));
+    menu.hidden = !ui.langMenuOpen;
+
+    menu.innerHTML = "";
+    for (const g of groups) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "m-btn m-lang-menu-item";
+      item.dataset.langChoice = g.lang;
+      item.setAttribute("role", "menuitemradio");
+      const isSelected = g.lang === activeGroup.lang;
+      item.setAttribute("aria-checked", String(isSelected));
+
+      const left = document.createElement("span");
+      left.className = "m-lang-item-left";
+      const checkSlot = document.createElement("span");
+      checkSlot.className = "m-lang-item-check";
+      if (isSelected) {
+        checkSlot.innerHTML = iconSvg("check", 13);
+      }
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = g.label;
+      left.append(checkSlot, labelSpan);
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "m-lang-item-count";
+      countSpan.textContent = String(g.count);
+
+      item.append(left, countSpan);
+      item.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        selectLanguage(g.lang);
+      });
+      menu.appendChild(item);
+    }
+  }
+
   function ensureVoiceRowsBuilt() {
-    if (ui.renderedLang === ui.langFilter) {
+    const allVoices = getCatalogVoices();
+    const filtered = allVoices.filter((v) => inferVoiceLang(v) === ui.langFilter);
+    const sig = `${ui.langFilter}:${filtered.map((v) => v.id).join(",")}`;
+    if (ui.renderedSignature === sig) {
       syncVoiceRowStates();
       return;
     }
-    ui.renderedLang = ui.langFilter;
+    ui.renderedSignature = sig;
     const list = document.getElementById("popup-voice-list");
     list.innerHTML = "";
 
-    const filtered = VOICES_META.filter((v) => v.lang === ui.langFilter);
     for (const v of filtered) {
       const item = document.createElement("div");
       item.className = "m-voice-item";
@@ -234,8 +371,7 @@
   }
 
   function syncVoiceRowStates() {
-    document.getElementById("lang-en").setAttribute("aria-pressed", String(ui.langFilter === "en"));
-    document.getElementById("lang-hi").setAttribute("aria-pressed", String(ui.langFilter === "hi"));
+    syncLanguageSplitUi();
 
     const rows = document.querySelectorAll("#popup-voice-list .m-voice-item");
     for (const row of rows) {
@@ -308,7 +444,8 @@
 
   function syncHeaderSummary() {
     const isSettings = ui.view === "settings";
-    const v = VOICES_META.find((x) => x.id === ui.activeVoiceId) || VOICES_META[0];
+    const allVoices = getCatalogVoices();
+    const v = findVoiceById(ui.activeVoiceId) || allVoices[0];
     document.getElementById("popup-main-view").hidden = isSettings;
     document.getElementById("popup-settings-view").hidden = !isSettings;
 
@@ -322,10 +459,10 @@
     if (isSettings) {
       subEl.textContent = "Preferences & appearance";
     } else if (ui.session?.isPreview && (ui.session.status === "playing" || ui.session.status === "buffering")) {
-      const pv = VOICES_META.find((x) => x.id === ui.previewingVoiceId);
+      const pv = findVoiceById(ui.previewingVoiceId);
       subEl.textContent = pv ? `Previewing ${pv.name}` : "Previewing voice...";
     } else {
-      subEl.textContent = `${v.name} · ${formatSpeed(ui.activeSpeed)}`;
+      subEl.textContent = `${v?.name || "Heart"} · ${formatSpeed(ui.activeSpeed)}`;
     }
   }
 
@@ -486,6 +623,9 @@
   function applyState(st) {
     if (!st) return;
     ui.session = st;
+    if (Array.isArray(st.voices) && st.voices.length > 0) {
+      ui.voicesCatalog = st.voices;
+    }
     if (st.prefs) {
       ui.prefs = { ...ui.prefs, ...st.prefs };
     }
@@ -498,19 +638,25 @@
 
     if (!ui.initialLangSynced) {
       ui.initialLangSynced = true;
-      const isActiveHindiReading = Boolean(
+      const isActiveReading = Boolean(
         st.sentences?.length > 0 &&
         st.status !== "idle" &&
         st.status !== "stopped" &&
-        !st.isPreview &&
-        String(ui.activeVoiceId || "").startsWith("hf_")
+        !st.isPreview
       );
-      ui.langFilter = isActiveHindiReading ? "hi" : "en";
-      if (!isActiveHindiReading && String(ui.activeVoiceId || "").startsWith("hf_") && (!st.sentences?.length || st.status === "idle" || st.status === "stopped")) {
-        const enVoice = ui.prefs?.voiceByLang?.en || "af_heart";
-        ui.activeVoiceId = enVoice;
-        ui.prefs.voiceId = enVoice;
-        safeSend({ target: "background", type: "SET_VOICE", voiceId: enVoice });
+      if (isActiveReading) {
+        ui.langFilter = inferVoiceLang(findVoiceById(ui.activeVoiceId) || { id: ui.activeVoiceId });
+      } else {
+        const curLang = inferVoiceLang(findVoiceById(ui.activeVoiceId) || { id: ui.activeVoiceId });
+        if (curLang === "hi" && ui.prefs?.lastLang !== "hi") {
+          const enVoice = ui.prefs?.voiceByLang?.en || "af_heart";
+          ui.activeVoiceId = enVoice;
+          ui.prefs.voiceId = enVoice;
+          ui.langFilter = "en";
+          safeSend({ target: "background", type: "SET_VOICE", voiceId: enVoice });
+        } else {
+          ui.langFilter = curLang || "en";
+        }
       }
     }
 
@@ -526,30 +672,26 @@
     document.getElementById("popup-settings-btn").addEventListener("click", () => {
       ui.view = ui.view === "settings" ? "main" : "settings";
       ui.speedOpen = false;
+      ui.langMenuOpen = false;
       syncSpeedUi();
+      syncLanguageSplitUi();
       syncHeaderSummary();
     });
 
-    document.getElementById("lang-en").addEventListener("click", () => {
-      ui.langFilter = "en";
-      const st = ui.session;
-      const idleOrStopped = !st || !st.sentences?.length || st.status === "idle" || st.status === "stopped";
-      if (idleOrStopped && String(ui.activeVoiceId || "").startsWith("hf_")) {
-        const enVoice = ui.prefs?.voiceByLang?.en || "af_heart";
-        ui.activeVoiceId = enVoice;
-        ui.prefs.voiceId = enVoice;
-        syncHeaderSummary();
-        safeSend({ target: "background", type: "SET_VOICE", voiceId: enVoice });
-      }
-      ensureVoiceRowsBuilt();
-    });
-    document.getElementById("lang-hi").addEventListener("click", () => {
-      ui.langFilter = "hi";
-      ensureVoiceRowsBuilt();
-    });
+    const toggleLangMenu = (ev) => {
+      ev.stopPropagation();
+      ui.speedOpen = false;
+      syncSpeedUi();
+      ui.langMenuOpen = !ui.langMenuOpen;
+      syncLanguageSplitUi();
+    };
+    document.getElementById("lang-menu-btn").addEventListener("click", toggleLangMenu);
+    document.getElementById("lang-current-btn").addEventListener("click", toggleLangMenu);
 
     document.getElementById("popup-speed-btn").addEventListener("click", (ev) => {
       ev.stopPropagation();
+      ui.langMenuOpen = false;
+      syncLanguageSplitUi();
       ui.speedOpen = !ui.speedOpen;
       syncSpeedUi();
     });
@@ -681,16 +823,25 @@
     });
 
     document.addEventListener("click", (ev) => {
-      if (!ui.speedOpen) return;
-      if (ev.target.closest("#popup-speed-grid") || ev.target.closest("#popup-speed-btn")) return;
-      ui.speedOpen = false;
-      syncSpeedUi();
+      if (ui.speedOpen && !ev.target.closest("#popup-speed-grid") && !ev.target.closest("#popup-speed-btn")) {
+        ui.speedOpen = false;
+        syncSpeedUi();
+      }
+      if (ui.langMenuOpen && !ev.target.closest("#lang-split-wrap")) {
+        ui.langMenuOpen = false;
+        syncLanguageSplitUi();
+      }
     });
 
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && ui.speedOpen) {
+      if (ev.key !== "Escape") return;
+      if (ui.speedOpen) {
         ui.speedOpen = false;
         syncSpeedUi();
+      }
+      if (ui.langMenuOpen) {
+        ui.langMenuOpen = false;
+        syncLanguageSplitUi();
       }
     });
 
@@ -738,6 +889,11 @@
     } else if (res?.error) {
       showNotice(res.error);
     }
+
+    // Live refresh of model/voices/*.pt via lightweight router without blocking initial render
+    safeSend({ target: "background", type: "REFRESH_VOICES" }).then((liveRes) => {
+      if (liveRes?.state) applyState(liveRes.state);
+    });
   }
 
   init().catch((err) => showNotice(String(err?.message || err)));
