@@ -58,7 +58,7 @@
 ## Key Features
 
 - **100% Offline Local CPU Speech (`Kokoro-82M`):** Runs locally through Python PyTorch + Chrome Native Messaging (`stdio`), keeping every webpage private with `0` external network requests and `0 MB` GPU VRAM usage.
-- **Automatic Voice Discovery & Split Language Picker:** Automatically detects **every `.pt` voice file** placed in `model/voices/` (shipped setup includes all `28` American & British English voices + `4` Hindi voices: `Meera`, `Kavya`, `Kabir`, `Rohan`) and manages languages cleanly via an M3 Expressive **Split Language Button** (`English (28) | ▾`) with automatic Devanagari script detection and per-language voice memory.
+- **Automatic Voice Discovery & Split Language Picker:** Automatically detects **every Kokoro `.pt` voice file** placed in `model/voices/` across any supported language (English, Hindi, Spanish, French, Italian, Portuguese, Japanese, Chinese, or custom `.pt` voices) and organizes them cleanly in an M3 Expressive **Split Language Button** (`English (28) | ▾`) with Devanagari script detection and independent per-language voice memory.
 - **Non-Destructive Highlighting & Smart Auto-Scroll:** Uses native `CSS.highlights` (`::highlight(murmur-sentence)` and `::highlight(murmur-word)`) so webpage DOM markup never mutates, and pauses auto-scrolling automatically if you scroll manually.
 - **Selection Badge & Interactive Region Picker (`Alt+Shift+R`):** Highlight any text for an icon-only floating **Listen** badge (automatically hides and clears selection when played), or launch **Pick region** to hover readable blocks, widen/narrow (`ArrowUp` / `ArrowDown`), and read Shadow DOM / same-origin iframe sections while skipping navbars and ads.
 - **Floating Player & Edge-Snap Wall Dock:**
@@ -108,11 +108,11 @@ Murmur/
         ├── am_adam.pt         (American English Male, plus am_echo..am_santa)
         ├── bf_emma.pt         (British English Female, plus bf_alice..bf_lily)
         ├── bm_george.pt       (British English Male, plus bm_daniel..bm_lewis)
-        ├── hf_meera.pt        (Hindi voices; upstream hf_alpha/hf_beta/hm_omega/hm_psi can also be renamed to hf_meera/hf_kavya/hm_kabir/hm_rohan)
-        └── ...                (any additional *.pt Kokoro voices are auto-discovered!)
+        ├── hf_meera.pt        (Hindi voices; e.g. hf_alpha/hf_beta/hm_omega/hm_psi or renamed to hf_meera/hf_kavya/hm_kabir/hm_rohan)
+        └── ...                (any *.pt Kokoro voices across EN/HI/ES/FR/IT/PT/JA/ZH or custom are auto-discovered!)
 ```
 
-> **Note:** `model/` is singular (not `models/`). At least `config.json`, `kokoro-v1_0.pth`, and one or more `.pt` files in `model/voices/` are required. Any `.pt` voices placed inside `model/voices/` are picked up automatically by Murmur's voice menu.
+> **Note:** `model/` is singular (not `models/`). Place `config.json`, `kokoro-v1_0.pth`, and any `.pt` voice files inside `model/voices/`. Every valid `.pt` file placed in `model/voices/` appears automatically grouped by language in Murmur.
 
 **Quick download option using Python / Hugging Face Hub (`snapshot_download`):**
 
@@ -123,7 +123,7 @@ from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id='hexgrad/Kokoro-82M',
     local_dir='model',
-    allow_patterns=['config.json', 'kokoro-v1_0.pth', 'voices/af_*.pt', 'voices/am_*.pt', 'voices/bf_*.pt', 'voices/bm_*.pt', 'voices/hf_*.pt', 'voices/hm_*.pt'],
+    allow_patterns=['config.json', 'kokoro-v1_0.pth', 'voices/*.pt'],
 )
 print('Downloaded Kokoro-82M files to model/')
 "

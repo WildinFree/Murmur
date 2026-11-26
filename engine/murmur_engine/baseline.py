@@ -36,7 +36,7 @@ class SynthesisChunk:
 
 
 class KokoroPyTorchEngine:
-    """Manages one lazy-loaded CPU KModel shared across English and Hindi KPipelines."""
+    """Manages one lazy-loaded CPU KModel shared across language KPipelines."""
 
     def __init__(self, model_dir: Path | str, cpu_threads: int | None = None) -> None:
         self.model_dir = Path(model_dir).resolve()
